@@ -309,6 +309,7 @@ button { cursor: pointer; }
       </form>
     </div>
   </div>
+  <input type="file" id="fileImpor" accept=".csv,text/csv,text/plain" hidden>
   <div class="toast" id="toast" hidden></div>
 </div>
 
@@ -561,7 +562,7 @@ button { cursor: pointer; }
           h('div', { class: 'chips' }, ['makan siang 25rb', 'makan 25rb minum 10rb', 'gaji 8,5jt', 'nabung dana darurat 500rb', 'listrik 290rb'].map(function (c) {
             return h('button', { type: 'button', class: 'chip', text: c, onclick: function () { var f = $('#teks'); f.value = c; f.focus(); segarkanKirim(); } });
           })),
-          h('p', { class: 'sec-note', style: 'margin-top:10px', text: 'Ketik "kemarin" untuk tanggal kemarin, atau pilih tanggal di kiri kolom ketik. /hapus membatalkan catatan terakhir, /rekap meringkas bulan ini.' }));
+          h('p', { class: 'sec-note', style: 'margin-top:10px', text: 'Ketik "kemarin" untuk tanggal kemarin, atau pilih tanggal di kiri kolom ketik. /hapus membatalkan catatan terakhir, /rekap meringkas bulan ini, /impor memindahkan data lama dari file CSV.' }));
       } else if (m.kind === 'catat') {
         var n = m.items.length;
         isi = h('div', { class: 'bubble-bot' },
@@ -571,6 +572,8 @@ button { cursor: pointer; }
           h('div', { class: 'bot-foot' },
             h('span', { text: labelPendek(m.tgl) }),
             h('button', { type: 'button', class: 'link-btn', disabled: m.batal, text: m.batal ? 'Sudah dibatalkan' : 'Batalkan', onclick: function () { batalkan(m.id); } })));
+      } else if (m.kind === 'impor') {
+        isi = bubbleImpor(m);
       } else {
         isi = h('div', { class: 'bubble-bot' }, String(m.text || '').split('\n').map(function (baris) { return h('p', { text: baris }); }));
       }
@@ -598,8 +601,11 @@ button { cursor: pointer; }
     } else if (low.indexOf('/rekap') === 0) {
       var r = hitungBulan(hariIni().slice(0, 7));
       pesanBot({ kind: 'teks', text: ['Rekap ' + labelBulan(hariIni().slice(0, 7)), 'Pemasukan: ' + rp(r.total.Pemasukan), 'Pengeluaran: ' + rp(r.total.Pengeluaran), 'Tagihan: ' + rp(r.total.Tagihan), 'Tabungan: ' + rp(r.total.Tabungan), 'Saldo akhir: ' + rpTanda(r.saldoAkhir)].join('\n') });
+    } else if (low.indexOf('/impor') === 0) {
+      pesanBot({ kind: 'teks', text: 'Pilih file CSV berisi kolom: tanggal, nama, jenis, kategori, jumlah.' });
+      setTimeout(function () { $('#fileImpor').click(); }, 0);
     } else if (low.charAt(0) === '/') {
-      pesanBot({ kind: 'teks', text: 'Perintah tidak dikenal. Pakai /rekap, /hapus, atau tulis transaksi.' });
+      pesanBot({ kind: 'teks', text: 'Perintah tidak dikenal. Pakai /rekap, /hapus, /impor, atau tulis transaksi.' });
     } else {
       var tgl = tglPilih, t = teks;
       if (/\bkemarin\b/i.test(t)) { t = t.replace(/\bkemarin\b/ig, ' '); tgl = tambahHari(hariIni(), -1); }
@@ -628,6 +634,120 @@ button { cursor: pointer; }
     if (!m || m.batal) return;
     state.tx = state.tx.filter(function (t) { return m.ids.indexOf(t.id) === -1; });
     m.batal = true; simpan(); renderAll(); toast('Dibatalkan');
+  }
+
+  /* ================= Impor data lama (CSV dari Google Sheets) ================= */
+  var pendingImpor = {};
+  function urai(teks) {
+    teks = String(teks).replace(/^﻿/, '');
+    var baris1 = teks.split(/\r?\n/)[0] || '', sep = ',', terbaik = 0;
+    [',', ';', '\t'].forEach(function (c) { var n = baris1.split(c).length - 1; if (n > terbaik) { terbaik = n; sep = c; } });
+    var rows = [], row = [], f = '', q = false, i, c;
+    for (i = 0; i < teks.length; i++) {
+      c = teks.charAt(i);
+      if (q) {
+        if (c === '"') { if (teks.charAt(i + 1) === '"') { f += '"'; i++; } else q = false; }
+        else f += c;
+      } else if (c === '"') q = true;
+      else if (c === sep) { row.push(f); f = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && teks.charAt(i + 1) === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+      else f += c;
+    }
+    if (f !== '' || row.length) { row.push(f); rows.push(row); }
+    return rows;
+  }
+  function hash(s) { var x = 5381, i; for (i = 0; i < s.length; i++) x = ((x * 33) ^ s.charCodeAt(i)) >>> 0; return x.toString(36); }
+  function cekTgl(y, mo, d) {
+    var dt = new Date(y, mo - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d || y < 2000 || y > 2100) return null;
+    return y + '-' + pad(mo) + '-' + pad(d);
+  }
+  function tglImpor(v) {
+    v = String(v).trim(); var m;
+    if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(v))) return cekTgl(+m[1], +m[2], +m[3]);
+    if ((m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(v))) return cekTgl(+m[3], +m[2], +m[1]);
+    return null;
+  }
+  function jumlahImpor(v) {
+    v = String(v).trim().replace(/^Rp\s*/i, '');
+    if (/^\d+([.,]0{1,2})?$/.test(v)) return parseInt(v, 10);
+    var n = parseInt(v.replace(/\D/g, ''), 10); return n > 0 ? n : 0;
+  }
+  function bacaImpor(teks) {
+    var rows = urai(teks), hasil = [], lewati = 0, hitung = {}, mulai = 0, i;
+    if (rows.length && /tanggal/i.test(String(rows[0][0]))) mulai = 1;
+    for (i = mulai; i < rows.length; i++) {
+      var r = rows[i];
+      if (r.every(function (x) { return String(x).trim() === ''; })) continue;
+      var tgl = tglImpor(r[0]), nama = String(r[1] || '').trim(), tipe = String(r[2] || '').trim(), sub = String(r[3] || '').trim(), jml = jumlahImpor(r[4] || '');
+      var tipeOk = Object.keys(TIPE).filter(function (k) { return k.toLowerCase() === tipe.toLowerCase(); })[0];
+      if (!tgl || !nama || !tipeOk || !jml) { lewati++; continue; }
+      var subOk = TIPE[tipeOk].filter(function (x) { return x.toLowerCase() === sub.toLowerCase(); })[0] || 'Lainnya';
+      var dasar = hash([tgl, nama, tipeOk, subOk, jml].join('|')); hitung[dasar] = (hitung[dasar] || 0) + 1;
+      hasil.push({ id: 'imp-' + dasar + '-' + hitung[dasar], tgl: tgl, nama: nama, tipe: tipeOk, sub: subOk, jumlah: jml });
+    }
+    return { rows: hasil, lewati: lewati };
+  }
+  function siapkanImpor(teks) {
+    var r = bacaImpor(teks), ada = {}, total = { Pemasukan: 0, Pengeluaran: 0, Tagihan: 0, Tabungan: 0 }, dari = null, sampai = null;
+    state.tx.forEach(function (t) { ada[t.id] = true; });
+    var baru = r.rows.filter(function (x) { return !ada[x.id]; });
+    baru.forEach(function (x) { total[x.tipe] += x.jumlah; if (!dari || x.tgl < dari) dari = x.tgl; if (!sampai || x.tgl > sampai) sampai = x.tgl; });
+    var m = { kind: 'impor', status: baru.length ? 'menunggu' : 'kosong', jumlah: baru.length, sudahAda: r.rows.length - baru.length, lewati: r.lewati, total: total, dari: dari, sampai: sampai };
+    pesanBot(m);
+    if (baru.length) pendingImpor[m.id] = baru;
+  }
+  function cariPesan(id) { return state.chat.filter(function (x) { return x.id === id; })[0]; }
+  function jalankanImpor(msgId) {
+    var m = cariPesan(msgId), rows = pendingImpor[msgId];
+    if (!m || !rows || m.status !== 'menunggu') return;
+    rows.forEach(function (x, i) {
+      state.tx.push({ id: x.id, tgl: x.tgl, nama: x.nama, tipe: x.tipe, sub: x.sub, jumlah: x.jumlah, t: Date.parse(x.tgl + 'T12:00:00') + i / 1000, contoh: false });
+    });
+    if (state.contoh) { state.tx = state.tx.filter(function (t) { return !t.contoh; }); state.contoh = false; m.contohDihapus = true; }
+    m.ids = rows.map(function (x) { return x.id; }); m.status = 'selesai'; delete pendingImpor[msgId];
+    if (m.sampai && m.sampai.slice(0, 7) <= hariIni().slice(0, 7)) state.bulan = m.sampai.slice(0, 7);
+    simpan(); renderAll(); toast(rows.length + ' catatan diimpor');
+  }
+  function tolakImpor(msgId) { var m = cariPesan(msgId); if (m && m.status === 'menunggu') { m.status = 'batal'; delete pendingImpor[msgId]; simpan(); renderAll(); } }
+  function batalkanImpor(msgId) {
+    var m = cariPesan(msgId); if (!m || m.status !== 'selesai') return;
+    state.tx = state.tx.filter(function (t) { return m.ids.indexOf(t.id) === -1; });
+    m.status = 'dibatalkan'; m.ids = []; simpan(); renderAll(); toast('Impor dibatalkan');
+  }
+  function bubbleImpor(m) {
+    var judul = { menunggu: 'Siap mengimpor ' + m.jumlah + ' catatan', selesai: 'Berhasil mengimpor ' + m.jumlah + ' catatan', dibatalkan: 'Impor dibatalkan', batal: 'Impor dibatalkan', kosong: 'Tidak ada catatan baru untuk diimpor' }[m.status];
+    var isi = [h('p', { class: 'bot-title', text: judul })];
+    if (m.jumlah > 0) {
+      isi.push(h('p', { text: labelBulan(m.dari.slice(0, 7)) + (m.dari.slice(0, 7) !== m.sampai.slice(0, 7) ? ' sampai ' + labelBulan(m.sampai.slice(0, 7)) : '') }));
+      isi.push(h('p', { class: 'sec-note', text: ['Pemasukan', 'Pengeluaran', 'Tagihan', 'Tabungan'].filter(function (k) { return m.total[k] > 0; }).map(function (k) { return k + ' ' + rp(m.total[k]); }).join(' · ') }));
+    }
+    if (m.sudahAda) isi.push(h('p', { class: 'sec-note', text: m.sudahAda + ' catatan sudah ada, tidak diimpor ulang.' }));
+    if (m.lewati) isi.push(h('p', { class: 'warn', text: m.lewati + ' baris dilewati (tanggal, jenis, atau jumlah tidak terbaca).' }));
+    if (m.contohDihapus) isi.push(h('p', { class: 'sec-note', text: 'Data contoh ikut dihapus.' }));
+    if (m.status === 'menunggu') {
+      if (pendingImpor[m.id]) isi.push(h('div', { class: 'bot-foot' },
+        h('button', { type: 'button', class: 'link-btn', text: 'Batal', onclick: function () { tolakImpor(m.id); } }),
+        h('button', { type: 'button', class: 'btn primary', text: 'Impor sekarang', onclick: function () { jalankanImpor(m.id); } })));
+      else isi.push(h('p', { class: 'warn', text: 'Pratinjau ini sudah kedaluwarsa. Ketik /impor untuk memilih file lagi.' }));
+    } else if (m.status === 'selesai') {
+      isi.push(h('div', { class: 'bot-foot' }, h('span', { text: '' }), h('button', { type: 'button', class: 'link-btn', text: 'Batalkan impor', onclick: function () { batalkanImpor(m.id); } })));
+    }
+    return h('div', { class: 'bubble-bot' }, isi);
+  }
+  function pilihFileImpor(e) {
+    var f = e.target.files && e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    if (f.size > 3 * 1024 * 1024) { toast('File terlalu besar (maksimal 3 MB)'); return; }
+    var rd = new FileReader();
+    rd.onload = function () {
+      pilihTampilan('catat');
+      state.chat.push({ id: newId('m'), role: 'user', text: 'Impor file: ' + f.name });
+      siapkanImpor(String(rd.result));
+      state.pasti = true; simpan(); renderAll();
+    };
+    rd.onerror = function () { toast('File tidak bisa dibaca'); };
+    rd.readAsText(f);
   }
 
   /* ================= Ringkasan ================= */
@@ -700,6 +820,10 @@ button { cursor: pointer; }
         h('span', { class: 'amt' + (t.tipe === 'Pemasukan' ? ' in' : ''), text: (t.tipe === 'Pemasukan' ? '+' : '') + rp(t.jumlah) })));
     });
     box.append(sec);
+    box.append(h('div', { class: 'sec' },
+      h('div', { class: 'sec-head' }, h('h2', { class: 'sec-title', text: 'Pindahkan data lama' })),
+      h('p', { class: 'sec-note', style: 'margin:0 0 10px', text: 'Punya catatan di Google Sheets atau file CSV? Impor di sini. Kamu bisa melihat hasilnya dulu sebelum disimpan, dan bisa dibatalkan.' }),
+      h('button', { type: 'button', class: 'btn', text: 'Impor dari file CSV', onclick: function () { $('#fileImpor').click(); } })));
     box.scrollTop = top;
   }
   function legendRow(kelas, label, jumlah, pct, plus) {
@@ -756,6 +880,7 @@ button { cursor: pointer; }
     $('#composer').addEventListener('submit', function (e) { e.preventDefault(); var f = $('#teks'); var v = f.value; f.value = ''; segarkanKirim(); kirimPesan(v); });
     $('#teks').addEventListener('input', segarkanKirim);
     $('#tgl').addEventListener('change', segarkanTanggal);
+    $('#fileImpor').addEventListener('change', pilihFileImpor);
     $('#navCatat').addEventListener('click', function () { pilihTampilan('catat'); });
     $('#navRingkasan').addEventListener('click', function () { pilihTampilan('ringkasan'); });
 
@@ -782,7 +907,7 @@ button { cursor: pointer; }
     state.pasti = true; renderAll(); pilihTampilan('catat');
   }
 
-  window.Sipeal = { renderAll: renderAll, simpanLokal: simpanLokal, toast: toast, sambutan: sambutan, pecahPesan: pecahPesan, bacaNominal: bacaNominal, tentukanKategori: tentukanKategori, state: state, hitungBulan: hitungBulan, kirim: kirimPesan, rp: rp };
+  window.Sipeal = { renderAll: renderAll, simpanLokal: simpanLokal, toast: toast, sambutan: sambutan, bacaImpor: bacaImpor, pecahPesan: pecahPesan, bacaNominal: bacaNominal, tentukanKategori: tentukanKategori, state: state, hitungBulan: hitungBulan, kirim: kirimPesan, rp: rp };
   mulai();
 })();
 </script>
