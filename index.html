@@ -731,14 +731,17 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
       if (t.tgl < awal) { saldoAwal += efek(t, wid); return; }
       if (t.tgl.slice(0, 7) !== key) return;
       if (t.tipe === 'Transfer') {
-        if (wid !== null) { if (dw(t) === wid) trfKeluar += t.jumlah; if (dke(t) === wid) trfMasuk += t.jumlah; }
+        if (wid !== null) {   // di satu dompet: transfer keluar = pengeluaran, transfer masuk = pemasukan (di 'Semua dompet' saling meniadakan, jadi tidak dihitung)
+          if (dw(t) === wid) { trfKeluar += t.jumlah; total.Pengeluaran += t.jumlah; perSub.Pengeluaran['Transfer keluar'] = (perSub.Pengeluaran['Transfer keluar'] || 0) + t.jumlah; }
+          if (dke(t) === wid && dw(t) !== wid) { trfMasuk += t.jumlah; total.Pemasukan += t.jumlah; perSub.Pemasukan['Transfer masuk'] = (perSub.Pemasukan['Transfer masuk'] || 0) + t.jumlah; }
+        }
         daftar.push(t); return;
       }
       total[t.tipe] += t.jumlah;
       perSub[t.tipe][t.sub] = (perSub[t.tipe][t.sub] || 0) + t.jumlah;
       daftar.push(t);
     });
-    var keluar = total.Pengeluaran + total.Tagihan + total.Tabungan, selisih = total.Pemasukan - keluar + trfMasuk - trfKeluar;
+    var keluar = total.Pengeluaran + total.Tagihan + total.Tabungan, selisih = total.Pemasukan - keluar;
     daftar.sort(function (a, b) { return a.tgl < b.tgl ? 1 : a.tgl > b.tgl ? -1 : b.t - a.t; });
     return { saldoAwal: saldoAwal, total: total, perSub: perSub, daftar: daftar, keluar: keluar, trfMasuk: trfMasuk, trfKeluar: trfKeluar, selisih: selisih, saldoAkhir: saldoAwal + selisih };
   }
@@ -909,7 +912,7 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
     } else if (low.indexOf('/rekap') === 0) {
       var r = hitungBulan(hariIni().slice(0, 7), dm.id);
       pesanTeks(['Rekap ' + dm.nama + ' ' + labelBulan(hariIni().slice(0, 7)), 'Pemasukan: ' + rp(r.total.Pemasukan), 'Pengeluaran: ' + rp(r.total.Pengeluaran), 'Tagihan: ' + rp(r.total.Tagihan), 'Tabungan: ' + rp(r.total.Tabungan)]
-        .concat(r.trfMasuk || r.trfKeluar ? ['Transfer masuk: ' + rp(r.trfMasuk), 'Transfer keluar: ' + rp(r.trfKeluar)] : [], ['Saldo akhir: ' + rpTanda(r.saldoAkhir)]).join('\n'));
+        .concat(r.trfMasuk || r.trfKeluar ? ['(termasuk transfer masuk ' + rp(r.trfMasuk) + ' dan transfer keluar ' + rp(r.trfKeluar) + ')'] : [], ['Saldo akhir: ' + rpTanda(r.saldoAkhir)]).join('\n'));
     } else if (low.indexOf('/saldo') === 0) {
       var tg = bacaNominal(teks.slice(6).trim())[0];
       if (tg === null || tg < 0) pesanTeks('Tulis saldo aslinya, contoh: /saldo 250rb (lihat di aplikasi bank atau e-wallet).');
@@ -1109,7 +1112,6 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
     if (state.bulan !== sekarang) box.append(h('button', { type: 'button', class: 'link-btn today-link', text: 'Kembali ke bulan ini', onclick: function () { state.bulan = sekarang; renderRingkasan(); } }));
 
     var subHero = [h('span', {}, 'Awal bulan ', h('b', { text: rpTanda(r.saldoAwal) })), h('span', {}, 'Selisih bulan ini ', h('b', { text: (r.selisih > 0 ? '+' : '') + rpTanda(r.selisih) }))];
-    if (!semua && (r.trfMasuk || r.trfKeluar)) subHero.push(h('span', {}, 'Transfer ', h('b', { text: '+' + rp(r.trfMasuk) + ' / −' + rp(r.trfKeluar) })));
     box.append(h('div', { class: 'hero', style: 'background:' + (semua ? 'linear-gradient(135deg,#4A5A78,#151D31)' : gradien(dm)) },
       h('span', { class: 'hero-wm' }, ikon(semua ? 'lain' : dm.jenis, 130)),
       h('div', { class: 'eyebrow', text: semua ? 'Total semua dompet · akhir bulan' : 'Saldo ' + dm.nama + ' · akhir bulan' }),
@@ -1167,11 +1169,17 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
     var tglSekarang = null, grup = null;
     r.daftar.forEach(function (t) {
       if (t.tgl !== tglSekarang) { tglSekarang = t.tgl; grup = h('div', { class: 'day' }, h('div', { class: 'day-head', text: labelHari(t.tgl) })); sec.append(grup); }
-      var j = teksJumlah(t, wid), trf = t.tipe === 'Transfer', sub = trf ? labelTrf(t) : t.sub;
+      var j = teksJumlah(t, wid), trf = t.tipe === 'Transfer', sub = trf ? labelTrf(t) : t.sub, kelas = t.tipe, nama = t.nama;
+      if (trf && !semua) {   // di satu dompet: tampil sebagai pengeluaran (keluar) atau pemasukan (masuk)
+        var masuk = dke(t) === wid && dw(t) !== wid;
+        kelas = masuk ? 'Pemasukan' : 'Pengeluaran';
+        nama = masuk ? 'Transfer dari ' + (dompetById(dw(t)) || { nama: '?' }).nama : 'Transfer ke ' + (dompetById(dke(t)) || { nama: '?' }).nama;
+        sub = kelas + ' · ' + sub;
+      }
       if (semua && !trf) { var dd = dompetById(dw(t)); if (dd) sub += ' · ' + dd.nama; }
-      grup.append(h('button', { type: 'button', class: 'tx t-' + t.tipe, onclick: function () { bukaEdit(t.id); } },
+      grup.append(h('button', { type: 'button', class: 'tx t-' + kelas, onclick: function () { bukaEdit(t.id); } },
         h('span', { class: 'dot t' }),
-        h('div', { class: 'row-main' }, h('div', { class: 'row-name', text: t.nama }), h('div', { class: 'row-sub', text: sub + (t.contoh ? ' · contoh' : '') })),
+        h('div', { class: 'row-main' }, h('div', { class: 'row-name', text: nama }), h('div', { class: 'row-sub', text: sub + (t.contoh ? ' · contoh' : '') })),
         h('span', { class: 'amt' + (j.masuk ? ' in' : ''), text: j.s })));
     });
     box.append(sec);
@@ -1431,8 +1439,15 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
   function saring() {
     var a = state.an, wid = idLingkup(), bln = rentangBulan(), ada = {}, kata = kunciNama(a.q).split(' ').filter(Boolean);
     bln.forEach(function (b) { ada[b] = 1; });
-    var daftar = state.tx.filter(function (t) {
-      if (t.tipe !== a.tipe || !dalamLingkup(t, wid) || !ada[t.tgl.slice(0, 7)]) return false;
+    var nm = function (id) { return (dompetById(id) || { nama: '?' }).nama; };
+    var daftar = state.tx.map(function (t) {
+      if (t.tipe !== 'Transfer') return t;
+      if (wid === null) return null;
+      var masuk = dke(t) === wid && dw(t) !== wid, keluar = dw(t) === wid;
+      if (!masuk && !keluar) return null;
+      return Object.assign({}, t, { _trf: true, tipe: masuk ? 'Pemasukan' : 'Pengeluaran', sub: masuk ? 'Transfer masuk' : 'Transfer keluar', nama: masuk ? 'Transfer dari ' + nm(dw(t)) : 'Transfer ke ' + nm(dke(t)) });
+    }).filter(function (t) {
+      if (!t || t.tipe !== a.tipe || (!t._trf && !dalamLingkup(t, wid)) || !ada[t.tgl.slice(0, 7)]) return false;
       if (a.kat && t.sub !== a.kat) return false;
       if (kata.length) { var s = kunciNama(t.nama + ' ' + t.sub); for (var i = 0; i < kata.length; i++) if (s.indexOf(kata[i]) < 0) return false; }
       return true;
@@ -1460,7 +1475,7 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
       return h('button', { type: 'button', class: 't-' + k, 'aria-pressed': k === a.tipe ? 'true' : 'false', onclick: function () { a.tipe = k; a.kat = ''; renderAnalisis(); } }, h('span', { class: 'dot t' }), k);
     })));
     var selKat = h('select', { class: 'pilih', 'aria-label': 'Kategori', onchange: function (e) { a.kat = e.target.value; a.banyak = 40; renderHasil(); } },
-      h('option', { value: '', text: 'Semua kategori' }), TIPE[a.tipe].map(function (s) { return h('option', { value: s, text: s }); }));
+      h('option', { value: '', text: 'Semua kategori' }), TIPE[a.tipe].concat(semua ? [] : a.tipe === 'Pengeluaran' ? ['Transfer keluar'] : a.tipe === 'Pemasukan' ? ['Transfer masuk'] : []).map(function (s) { return h('option', { value: s, text: s }); }));
     selKat.value = a.kat;
     var selRen = h('select', { class: 'pilih', 'aria-label': 'Rentang waktu', onchange: function (e) { a.rentang = parseInt(e.target.value, 10); renderAnalisis(); } },
       [[1, 'Bulan ini'], [3, '3 bulan'], [6, '6 bulan'], [12, '12 bulan'], [0, 'Semua waktu']].map(function (o) { return h('option', { value: String(o[0]), text: o[1] }); }));
