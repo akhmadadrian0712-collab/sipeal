@@ -1141,7 +1141,7 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
     }
     var legend = h('ul', { class: 'legend' },
       legendRow('Pemasukan', 'Pemasukan', r.total.Pemasukan, null, true),
-      ['Pengeluaran', 'Tagihan', 'Tabungan'].map(function (k) { return legendRow(k, k, r.total[k], persen(r.total[k], r.total.Pemasukan), false); }),
+      ['Pengeluaran', 'Tagihan', 'Tabungan'].filter(function (k) { return k !== 'Tabungan' || r.total.Tabungan > 0; }).map(function (k) { return legendRow(k, k, r.total[k], persen(r.total[k], r.total.Pemasukan), false); }),
       r.total.Pemasukan > r.keluar ? h('li', {}, h('span', { class: 'dot rest' }), h('span', { text: 'Sisa belum dipakai' }), h('span', { class: 'amt', text: rp(r.total.Pemasukan - r.keluar) }), h('span', { class: 'pct', text: persen(r.total.Pemasukan - r.keluar, r.total.Pemasukan) })) : null);
     box.append(h('div', { class: 'sec' },
       h('div', { class: 'sec-head' }, h('h2', { class: 'sec-title', text: 'Ke mana uangnya' }), h('span', { class: 'sec-note', text: 'persen dari pemasukan' })),
@@ -1149,10 +1149,11 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
       r.keluar > r.total.Pemasukan && r.keluar > 0 ? h('div', { class: 'note-over', text: 'Pengeluaran, tagihan, dan tabungan melebihi pemasukan bulan ini sebesar ' + rp(r.keluar - r.total.Pemasukan) + '.' }) : null));
 
     // Per kategori
+    if (state.catTipe === 'Tabungan' && !r.total.Tabungan) state.catTipe = 'Pengeluaran';   // menabung lewat dompet Tabungan; jenis ini hanya tampil bila ada catatan lama
     var tipe = state.catTipe, subs = r.perSub[tipe], nama = Object.keys(subs).sort(function (a, b) { return subs[b] - subs[a]; }), maks = nama.length ? subs[nama[0]] : 0, totalTipe = r.total[tipe];
     box.append(h('div', { class: 'sec' },
       h('div', { class: 'sec-head' }, h('h2', { class: 'sec-title', text: 'Per kategori' }), h('span', { class: 'sec-note num', text: rp(totalTipe) })),
-      h('div', { class: 'seg' }, URUT_TIPE.map(function (k) {
+      h('div', { class: 'seg' }, URUT_TIPE.filter(function (k) { return k !== 'Tabungan' || r.total.Tabungan > 0; }).map(function (k) {
         return h('button', { type: 'button', 'aria-pressed': k === tipe ? 'true' : 'false', class: 't-' + k, onclick: function () { state.catTipe = k; renderRingkasan(); } }, h('span', { class: 'dot t' }), k);
       })),
       nama.length ? h('ul', { class: 'bars t-' + tipe }, nama.map(function (s) {
@@ -1453,7 +1454,9 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
       h('button', { type: 'button', 'aria-pressed': semua ? 'true' : 'false', onclick: function () { state.lingkup = 'semua'; simpanLokal(); renderAll(); } }, ikon('lain', 15), 'Semua dompet')));
     box.append(h('input', { class: 'field cari', id: 'anQ', type: 'search', placeholder: 'Cari nama atau kategori, mis. kopi', value: a.q, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', 'aria-label': 'Cari transaksi',
       oninput: function (e) { a.q = e.target.value; a.banyak = 40; renderHasil(); } }));
-    box.append(h('div', { class: 'seg' }, ['Pengeluaran', 'Tagihan', 'Tabungan', 'Pemasukan'].map(function (k) {
+    var adaTab = state.tx.some(function (t) { return t.tipe === 'Tabungan'; });
+    if (a.tipe === 'Tabungan' && !adaTab) { a.tipe = 'Pengeluaran'; a.kat = ''; }
+    box.append(h('div', { class: 'seg' }, ['Pengeluaran', 'Tagihan', 'Tabungan', 'Pemasukan'].filter(function (k) { return k !== 'Tabungan' || adaTab; }).map(function (k) {
       return h('button', { type: 'button', class: 't-' + k, 'aria-pressed': k === a.tipe ? 'true' : 'false', onclick: function () { a.tipe = k; a.kat = ''; renderAnalisis(); } }, h('span', { class: 'dot t' }), k);
     })));
     var selKat = h('select', { class: 'pilih', 'aria-label': 'Kategori', onchange: function (e) { a.kat = e.target.value; a.banyak = 40; renderHasil(); } },
@@ -1561,7 +1564,7 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
     if (trf) { isiPilihDompet($('#eDari'), dw(t)); isiPilihDompet($('#eKe'), dke(t) || dw(t)); }
     else {
       var tp = $('#eTipe'); tp.textContent = '';
-      Object.keys(TIPE).forEach(function (k) { tp.append(h('option', { value: k, text: k })); });
+      Object.keys(TIPE).forEach(function (k) { if (k !== 'Tabungan' || t.tipe === 'Tabungan') tp.append(h('option', { value: k, text: k })); });
       tp.value = t.tipe; isiSub(t.tipe, t.sub); isiPilihDompet($('#eDompet'), dw(t));
     }
     $('#scrim').hidden = false; $('#eNama').focus();
