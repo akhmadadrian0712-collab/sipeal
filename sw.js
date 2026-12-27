@@ -1,6 +1,6 @@
 /* Service worker Sipeal: aplikasi tetap terbuka saat offline.
    Berkas aplikasi diambil dari internet bila bisa (jadi selalu terbaru), dan dari simpanan bila offline. */
-var NAMA = 'sipeal-v3';
+var NAMA = 'sipeal-v4';
 var INTI = ['./', 'index.html', 'excel.js', 'pengaturan.js', 'awan.js', 'firebase-config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 var LUAR = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
@@ -9,7 +9,7 @@ self.addEventListener('install', function (e) {
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
-    return Promise.all(ks.filter(function (k) { return k !== NAMA; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(ks.filter(function (k) { return k !== NAMA && k.indexOf('sipeal-v') === 0; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 self.addEventListener('fetch', function (e) {
