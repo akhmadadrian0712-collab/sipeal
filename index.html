@@ -355,13 +355,33 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
   @keyframes masuk { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
   @keyframes tumbuh { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 }
+/* Pengaturan */
+.set-page { position: fixed; inset: 0; z-index: 25; overflow-y: auto; background: var(--bg); padding: env(safe-area-inset-top, 0px) 16px calc(24px + env(safe-area-inset-bottom, 0px)); overscroll-behavior: contain; }
+.set-isi { max-width: 560px; margin: 0 auto; }
+.set-kepala { display: flex; align-items: center; gap: 12px; padding: 12px 0 4px; }
+.set-kepala h2 { margin: 0; font-family: var(--font-display); font-size: 21px; }
+.set-isi h3 { margin: 20px 0 8px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.set-kartu { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; }
+.set-kartu p { margin: 0 0 8px; overflow-wrap: anywhere; }
+.set-kartu p:last-child { margin-bottom: 0; }
+.set-kartu .seg { margin: 0; }
+.set-baris { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 4px 0; }
+.set-baris + .set-baris { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 12px; }
+.set-baris b { display: block; }
+.set-baris span { display: block; color: var(--muted); font-size: 13px; }
+.set-kartu summary { cursor: pointer; font-weight: 600; }
+.set-kartu ul { margin: 10px 0 0; padding-left: 18px; }
+.set-kartu li { margin-bottom: 6px; }
 </style>
 </head>
 <body>
 <div class="app" id="app" data-view="catat">
   <header class="top">
     <div class="brand"><span class="brand-name">Sipeal</span><span class="brand-sub">Keuangan</span></div>
-    <div class="top-note" id="akunBox"><span id="akunStatus">Data di perangkat ini</span><button type="button" class="akun-btn" id="akunBtn" hidden></button></div>
+    <div class="top-note"><span id="statusSingkat"></span>
+      <button type="button" class="iconbtn" id="setBuka" aria-label="Pengaturan" title="Pengaturan">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.600 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button></div>
   </header>
 
   <main class="main">
@@ -454,6 +474,46 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
           <button type="submit" class="btn primary">Simpan</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <div class="set-page" id="setPage" role="dialog" aria-modal="true" aria-labelledby="setJudul" hidden>
+    <div class="set-isi">
+      <div class="set-kepala"><button type="button" class="iconbtn" id="setKembali" aria-label="Kembali">←</button><h2 id="setJudul">Pengaturan</h2></div>
+
+      <h3>Akun</h3>
+      <div class="set-kartu" id="akunBox"><p id="akunStatus">Data di perangkat ini</p><button type="button" class="akun-btn" id="akunBtn" hidden></button></div>
+
+      <h3>Tampilan</h3>
+      <div class="set-kartu"><div class="seg" role="group" aria-label="Tema">
+        <button type="button" data-tema="ikut">Ikuti HP</button><button type="button" data-tema="light">Terang</button><button type="button" data-tema="dark">Gelap</button>
+      </div></div>
+
+      <h3>Data</h3>
+      <div class="set-kartu">
+        <button type="button" class="set-baris" id="setImpor"><b>Impor dari file CSV</b><span>Pindahkan data lama ke dompet yang sedang dipilih. Ada pratinjau sebelum disimpan.</span></button>
+        <button type="button" class="set-baris" id="setExcel"><b>Ekspor ke Excel (.xlsx)</b><span>Semua transaksi.</span></button>
+        <button type="button" class="set-baris" id="setEkspor"><b>Ekspor catatan ke CSV</b><span>Transaksi saja, untuk dipindahkan ke aplikasi lain.</span></button>
+      </div>
+
+      <h3>Bantuan</h3>
+      <div class="set-kartu">
+        <details><summary>Cara mengetik</summary>
+          <ul>
+            <li>Nama dulu, lalu nominal. Boleh beberapa sekaligus: <code>makan 25rb minum 10rb</code></li>
+            <li><code>pindah 100rb ke E-Wallet</code> pindah saldo</li>
+            <li><code>kemarin makan 20rb</code> catat untuk kemarin, atau pilih tanggal di kiri kolom ketik</li>
+            <li>Beberapa hari: tulis hari atau tanggal (senin, 12/12) di baris sendiri, lalu transaksinya di bawahnya</li>
+            <li><code>/saldo 250rb</code> sesuaikan saldo</li>
+            <li><code>/rekap</code> ringkasan bulan ini</li>
+            <li><code>/hapus</code> hapus catatan terakhir</li>
+            <li><code>/impor</code> pindahkan data dari file CSV</li>
+          </ul>
+        </details>
+      </div>
+
+      <h3>Tentang</h3>
+      <div class="set-kartu"><p><b>Sipeal Keuangan</b><br>Catat keuangan pribadi seperti chat.</p></div>
     </div>
   </div>
 
@@ -853,11 +913,10 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
         if (lain) chips.push('pindah 100rb ke ' + lain.nama);
         isi = h('div', { class: 'bubble-bot' },
           h('p', { class: 'bot-title', text: 'Catat untuk ' + dm.nama + ' seperti chat.' }),
-          h('p', { text: 'Boleh beberapa sekaligus, nama dulu lalu nominal. Kategori ditebak otomatis dan bisa diubah nanti. Tiap dompet punya catatan dan saldo sendiri.' }),
           h('div', { class: 'chips' }, chips.map(function (c) {
             return h('button', { type: 'button', class: 'chip', text: c, onclick: function () { var f = $('#teks'); f.value = c; f.focus(); segarkanKirim(); } });
           })),
-          h('p', { class: 'sec-note', style: 'margin-top:10px', text: 'Ketik "kemarin" untuk tanggal kemarin, atau pilih tanggal di kiri kolom ketik. "pindah 100rb ke E-Wallet" memindahkan saldo antar dompet. Mengejar catatan beberapa hari: tulis nama hari atau tanggal (senin, 12/12) di baris sendiri, lalu transaksinya di bawahnya. /saldo 250rb menyesuaikan saldo dengan saldo aslimu. /hapus membatalkan catatan terakhir, /rekap meringkas bulan ini, /impor memindahkan data lama dari file CSV.' }));
+          h('p', { class: 'sec-note', style: 'margin-top:10px', text: 'Panduan lengkap ada di Pengaturan (ikon roda gigi) → Cara mengetik.' }));
       } else if (m.kind === 'catat') {
         var n = m.items.length;
         isi = h('div', { class: 'bubble-bot' },
@@ -1183,10 +1242,6 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
         h('span', { class: 'amt' + (j.masuk ? ' in' : ''), text: j.s })));
     });
     box.append(sec);
-    box.append(h('div', { class: 'sec' },
-      h('div', { class: 'sec-head' }, h('h2', { class: 'sec-title', text: 'Pindahkan data lama' })),
-      h('p', { class: 'sec-note', style: 'margin:0 0 10px', text: 'Punya catatan di Google Sheets atau file CSV? Impor ke dompet ' + dm.nama + '. Kamu bisa melihat hasilnya dulu sebelum disimpan, dan bisa dibatalkan.' }),
-      h('button', { type: 'button', class: 'btn', text: 'Impor dari file CSV', onclick: function () { $('#fileImpor').click(); } })));
     box.scrollTop = top;
   }
   function legendRow(kelas, label, jumlah, pct, plus) {
@@ -1733,11 +1788,13 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
   mulai();
 })();
 </script>
+<script src="excel.js?v=3"></script>
+<script src="pengaturan.js?v=3"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
-<script src="awan.js"></script>
+<script src="firebase-config.js?v=3"></script>
+<script src="awan.js?v=3"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });

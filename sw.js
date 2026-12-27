@@ -1,11 +1,11 @@
 /* Service worker Sipeal: aplikasi tetap terbuka saat offline.
    Berkas aplikasi diambil dari internet bila bisa (jadi selalu terbaru), dan dari simpanan bila offline. */
-var NAMA = 'sipeal-v2';
-var INTI = ['./', 'index.html', 'awan.js', 'firebase-config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+var NAMA = 'sipeal-v3';
+var INTI = ['./', 'index.html', 'excel.js', 'pengaturan.js', 'awan.js', 'firebase-config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 var LUAR = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(NAMA).then(function (c) { return c.addAll(INTI); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(NAMA).then(function (c) { return c.addAll(INTI.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
@@ -20,7 +20,7 @@ self.addEventListener('fetch', function (e) {
   if (!sama && LUAR.indexOf(u.hostname) < 0) return;   // Firestore, login Google, dll. tidak disentuh
   e.respondWith(caches.open(NAMA).then(function (c) {
     return c.match(r, { ignoreSearch: sama }).then(function (hit) {
-      var jaringan = fetch(r).then(function (res) {
+      var jaringan = fetch(r, sama ? { cache: 'no-cache' } : undefined).then(function (res) {
         if (res && (res.ok || res.type === 'opaque')) c.put(r, res.clone());
         return res;
       }).catch(function () { return hit; });
