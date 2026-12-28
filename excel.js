@@ -5,18 +5,34 @@ window.SipealExcel = function (sheets) {
   var enc = new TextEncoder();
   function x(s) { return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function kolom(i) { return String.fromCharCode(65 + i); }
-  function sel(v, r, c, kepala) {
-    var ref = ' r="' + kolom(c) + (r + 1) + '"';
+  /* Sel: angka, teks, { tgl }, atau { f: rumus, v: hasil }.
+     Baris: array biasa, atau { sel: [..], gaya: 'kepala' | 'grup' | 'total', lipat: true }. */
+  var GAYA_TEKS = { kepala: 1, grup: 4, total: 5, pilih: 7 };
+  function sel(v, r, c, gaya) {
+    var ref = ' r="' + kolom(c) + (r + 1) + '"', angka = gaya === 'total' ? 6 : 3;
     if (v && v.tgl) return '<c' + ref + ' s="2"><v>' + (Date.parse(v.tgl + 'T00:00:00Z') / 86400000 + 25569) + '</v></c>';
-    if (typeof v === 'number') return '<c' + ref + ' s="3"><v>' + v + '</v></c>';
-    if (v === '' || v == null) return '';
-    return '<c' + ref + ' t="inlineStr"' + (kepala ? ' s="1"' : '') + '><is><t xml:space="preserve">' + x(v) + '</t></is></c>';
+    if (v && v.f) {
+      var teks = typeof v.v === 'string';
+      return '<c' + ref + ' s="' + (v.tanggal ? 2 : angka) + '"' + (teks ? ' t="str"' : '') + '><f>' + x(v.f) + '</f><v>' + (teks ? x(v.v) : v.v) + '</v></c>';
+    }
+    if (v && v.gaya) { gaya = v.gaya; v = v.v; }
+    if (typeof v === 'number') return '<c' + ref + ' s="' + angka + '"><v>' + v + '</v></c>';
+    var s = GAYA_TEKS[gaya] ? ' s="' + GAYA_TEKS[gaya] + '"' : '';
+    if (v === '' || v == null) return s ? '<c' + ref + s + '/>' : '';
+    return '<c' + ref + ' t="inlineStr"' + s + '><is><t xml:space="preserve">' + x(v) + '</t></is></c>';
   }
   function lembar(s) {
     return '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
-      '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews>' +
-      '<cols>' + s.lebar.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols>' +
-      '<sheetData>' + s.baris.map(function (b, r) { return '<row r="' + (r + 1) + '">' + b.map(function (v, c) { return sel(v, r, c, r === 0); }).join('') + '</row>'; }).join('') + '</sheetData></worksheet>';
+      '<sheetViews><sheetView workbookViewId="0"><pane ySplit="' + (s.beku || 1) + '" topLeftCell="A' + ((s.beku || 1) + 1) + '" state="frozen"/></sheetView></sheetViews>' +
+      '<sheetFormatPr defaultRowHeight="15" outlineLevelRow="1"/>' +
+      '<cols>' + s.lebar.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + (w || 8) + '" customWidth="1"' + (w ? '' : ' hidden="1"') + '/>'; }).join('') + '</cols>' +
+      '<sheetData>' + s.baris.map(function (b, r) {
+        var daftar = Array.isArray(b) ? b : b.sel, gaya = r === 0 ? 'kepala' : b.gaya;
+        return '<row r="' + (r + 1) + '"' + (b.lipat ? ' outlineLevel="1"' : '') + '>' + daftar.map(function (v, c) { return sel(v, r, c, gaya); }).join('') + '</row>';
+      }).join('') + '</sheetData>' +
+      (s.filter ? '<autoFilter ref="A1:' + kolom(s.lebar.length - 1) + s.baris.length + '"/>' : '') +
+      (s.pilihan ? '<dataValidations count="1"><dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="' + s.pilihan.sel + '"><formula1>' + s.pilihan.dari + '</formula1></dataValidation></dataValidations>' : '') +
+      '</worksheet>';
   }
   var OD = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', CT = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
   var berkas = [
@@ -25,7 +41,7 @@ window.SipealExcel = function (sheets) {
     ['_rels/.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + OD + '/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
     ['xl/workbook.xml', '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="' + OD + '"><sheets>' + sheets.map(function (s, i) { return '<sheet name="' + x(s.nama) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join('') + '</sheets></workbook>'],
     ['xl/_rels/workbook.xml.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map(function (s, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="' + OD + '/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join('') + '<Relationship Id="rId99" Type="' + OD + '/styles" Target="styles.xml"/></Relationships>'],
-    ['xl/styles.xml', '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf/><xf fontId="1" applyFont="1"/><xf numFmtId="14" applyNumberFormat="1"/><xf numFmtId="3" applyNumberFormat="1"/></cellXfs></styleSheet>']
+    ['xl/styles.xml', '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B5F46"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9EFE6"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="8"><xf/><xf fontId="2" fillId="2" applyFont="1" applyFill="1"/><xf numFmtId="14" applyNumberFormat="1"/><xf numFmtId="3" applyNumberFormat="1"/><xf fontId="1" fillId="3" applyFont="1" applyFill="1"/><xf fontId="1" fillId="4" applyFont="1" applyFill="1"/><xf numFmtId="3" fontId="1" fillId="4" applyNumberFormat="1" applyFont="1" applyFill="1"/><xf fontId="1" fillId="5" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>']
   ].concat(sheets.map(function (s, i) { return ['xl/worksheets/sheet' + (i + 1) + '.xml', lembar(s)]; }));
 
   /* ZIP tanpa kompresi */

@@ -58,11 +58,8 @@
   var KEPALA = ['tanggal', 'nama', 'jenis', 'kategori', 'jumlah', 'dompet', 'ke dompet'];
 
   $('#setExcel').addEventListener('click', function () {
-    var tx = catatan();
-    if (!tx.length) { S.toast('Belum ada catatan untuk diekspor'); return; }
-    unduh(window.SipealExcel([
-      { nama: 'Transaksi', lebar: [12, 30, 13, 17, 13, 14, 14], baris: [KEPALA].concat(tx.map(function (r) { return [{ tgl: r[0] }].concat(r.slice(1)); })) }
-    ]), 'xlsx');
+    if (!catatan().length) { S.toast('Belum ada catatan untuk diekspor'); return; }
+    unduh(window.SipealExcel(window.SipealRekap(S.state)), 'xlsx');
     S.toast('File Excel diunduh');
   });
 

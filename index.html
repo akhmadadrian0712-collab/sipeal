@@ -492,7 +492,7 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
       <h3>Data</h3>
       <div class="set-kartu">
         <button type="button" class="set-baris" id="setImpor"><b>Impor dari file CSV</b><span>Pindahkan data lama ke dompet yang sedang dipilih. Ada pratinjau sebelum disimpan.</span></button>
-        <button type="button" class="set-baris" id="setExcel"><b>Ekspor ke Excel (.xlsx)</b><span>Semua transaksi.</span></button>
+        <button type="button" class="set-baris" id="setExcel"><b>Ekspor ke Excel (.xlsx)</b><span>Dikelompokkan per jenis dan metode (dompet), ada menu pilih jenis.</span></button>
         <button type="button" class="set-baris" id="setEkspor"><b>Ekspor catatan ke CSV</b><span>Transaksi saja, untuk dipindahkan ke aplikasi lain.</span></button>
       </div>
 
@@ -1788,13 +1788,14 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
   mulai();
 })();
 </script>
-<script src="excel.js?v=3"></script>
-<script src="pengaturan.js?v=3"></script>
+<script src="excel.js?v=4"></script>
+<script src="rekap.js?v=4"></script>
+<script src="pengaturan.js?v=4"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=3"></script>
-<script src="awan.js?v=3"></script>
+<script src="firebase-config.js?v=4"></script>
+<script src="awan.js?v=4"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
