@@ -592,10 +592,30 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
             <li><code>/saldo 250rb</code> sesuaikan saldo</li>
             <li><code>/rekap</code> ringkasan bulan ini</li>
             <li><code>/hapus</code> hapus catatan terakhir</li>
-            <li><code>hutang budi 500rb</code> atau <code>cicilan hp 3jt 12x tgl 25</code> mencatat hutang dan cicilan (menu Hutang)</li>
-            <li><code>bayar hp</code> atau <code>bayar hp 250rb</code> mencatat bayar cicilan. <code>terima budi 100rb</code> bila Budi membayar hutangnya padamu</li>
-            <li><code>piutang budi 200rb</code> mencatat uang yang dipinjam orang lain darimu. <code>/hutang</code> ringkasan</li>
+            <li><code>/hutang</code> ringkasan hutang dan piutang (penjelasan lengkap di bawah)</li>
             <li><code>/impor</code> pindahkan data dari file CSV</li>
+          </ul>
+        </details>
+      </div>
+      <div class="set-kartu" style="margin-top:8px">
+        <details><summary>Hutang dan cicilan: cara input</summary>
+          <ul>
+            <li><b>Hutang baru:</b> <code>hutang budi 500rb</code></li>
+            <li><b>Cicilan:</b> tambahkan jumlah kali dan tanggal jatuh tempo, contoh <code>cicilan hp 3jt 12x tgl 25</code> (12 kali, tiap tanggal 25). Cicilan per bulan dihitung otomatis.</li>
+            <li><b>Bayar:</b> <code>bayar hp</code> (sebesar satu cicilan) atau <code>bayar hp 400rb</code> (nominal sendiri). Cukup tulis sebagian namanya.</li>
+            <li><b>Piutang</b> (orang lain berhutang padamu): <code>piutang ani 200rb</code>. Saat dia bayar: <code>terima ani 50rb</code> atau <code>ani bayar 50rb</code>.</li>
+            <li><b>Lihat ringkasan:</b> ketik <code>/hutang</code>, atau buka menu Hutang di bawah.</li>
+            <li>Lewat menu Hutang, tombol <b>+ Tambah</b> memakai formulir. Di situ ada pilihan untuk ikut mencatat uang pinjamannya masuk atau keluar dari dompet.</li>
+          </ul>
+        </details>
+        <details style="margin-top:10px"><summary>Hutang dan cicilan: cara kerja</summary>
+          <ul>
+            <li>Mencatat hutang atau cicilan lewat chat <b>tidak mengubah saldo dompet</b>, karena belum ada uang yang bergerak.</li>
+            <li>Setiap pembayaran adalah transaksi biasa di dompet yang sedang dipilih (kategori Tagihan, Cicilan/Hutang). Jadi saldo, Ringkasan, Analisis, dan Batalkan ikut benar. Penerimaan dari piutang masuk sebagai Pemasukan.</li>
+            <li>Sisa hutang = total dikurangi semua pembayaran. Kalau nominal melebihi sisa, otomatis dipotong sebesar sisa, lalu hutangnya lunas dan pindah ke bagian Lunas.</li>
+            <li>Jatuh tempo dihitung per bulan. Bulan yang sudah ada pembayarannya dianggap terpenuhi. Kalau lewat dan belum bayar, tampil Terlambat. Di menu Catat muncul pengingat untuk yang jatuh tempo dalam 3 hari.</li>
+            <li>Kalau hutang dihapus, catatan pembayarannya tetap ada di riwayat dompet.</li>
+            <li>Kata seperti "cicilan motor 800rb" tanpa jumlah kali tetap dicatat sebagai tagihan biasa. Perintah hutang hanya aktif bila ada kata hutang, piutang, atau jumlah kali (12x), atau nama yang cocok dengan hutang yang sudah tercatat.</li>
           </ul>
         </details>
       </div>
