@@ -355,6 +355,7 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
 /* HP: satu panel per tab */
 @media (max-width: 899px) {
   .panel { display: none; }
+  .app[data-view="hutang"] .strip { display: none; }   /* hutang berlaku untuk semua dompet, jadi kartu dompet disembunyikan di tab ini */
   .app[data-view="catat"] #p-catat, .app[data-view="ringkasan"] #p-ringkasan, .app[data-view="analisis"] #p-analisis, .app[data-view="hutang"] #p-hutang { display: flex; }
 }
 /* Laptop: tiga kolom, tab bawah disembunyikan */
@@ -1957,6 +1958,7 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
     var sisaH = aktifHutang('hutang').reduce(function (x, hu) { return x + infoHutang(hu).sisa; }, 0), sisaP = aktifHutang('piutang').reduce(function (x, hu) { return x + infoHutang(hu).sisa; }, 0);
     box.textContent = '';
     box.append(saklarDesktop('hutang'));
+    box.append(h('p', { class: 'sec-note', style: 'margin:2px 0 8px', text: 'Berlaku untuk semua dompet. Dompetnya dipilih saat membayar.' }));
     box.append(h('div', { class: 'hu-sum' }, h('div', {}, h('small', { text: 'Sisa hutangku' }), h('b', { text: rp(sisaH) })), h('div', {}, h('small', { text: 'Sisa piutang' }), h('b', { text: rp(sisaP) }))));
     box.append(h('div', { class: 'seg', role: 'group', 'aria-label': 'Jenis' },
       h('button', { type: 'button', 'aria-pressed': arah === 'hutang' ? 'true' : 'false', text: 'Aku berhutang', onclick: function () { state.hu.arah = 'hutang'; renderHutang(); } }),
