@@ -250,7 +250,7 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
 .tx:hover .row-name { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Navigasi bawah (HP) */
-.nav { flex: none; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding: 8px 0 10px; border-top: 1px solid var(--line); }
+.nav { flex: none; display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; padding: 8px 0 10px; border-top: 1px solid var(--line); }
 .nav button { border: 0; background: none; border-radius: 14px; height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: var(--muted); font-size: 12px; font-weight: 600; }
 .nav button[aria-current="page"] { color: var(--akun); background: var(--akun-soft); }
 
@@ -323,17 +323,46 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
 .bar-btn:hover .bar-name { text-decoration: underline; text-underline-offset: 3px; }
 .muat-lagi { display: block; margin: 12px auto 0; }
 
+/* Hutang & cicilan */
+.hu-sum { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 4px 0 12px; }
+.hu-sum > div { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; min-width: 0; }
+.hu-sum small { display: block; color: var(--muted); font-size: 11.5px; }
+.hu-sum b { display: block; font-family: var(--font-display); font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hu-kartu { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; }
+.hu-atas { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.hu-atas b { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.hu-atas span { white-space: nowrap; font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; }
+.hu-bar { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin: 10px 0 6px; }
+.hu-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--akun), var(--akun2)); }
+.hu-info { color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+.hu-tempo { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--surface-2); color: var(--muted); }
+.hu-tempo.dekat { background: var(--akun-soft); color: var(--akun); }
+.hu-tempo.telat { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+.hu-aksi { display: flex; gap: 8px; margin-top: 10px; }
+.hu-aksi .btn { height: 38px; padding: 0 16px; font-size: 14px; }
+.hu-kosong { color: var(--muted); font-size: 14px; padding: 18px 4px; }
+.hu-kosong code { background: var(--surface-2); border-radius: 6px; padding: 1px 6px; }
+.hu-lunas summary { cursor: pointer; color: var(--muted); font-weight: 600; font-size: 13px; padding: 6px 0; }
+.hu-riwayat { margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.hu-riwayat li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+.form .cek { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 14px; font-weight: 500; }
+.form .cek input { width: 20px; height: 20px; flex: none; accent-color: var(--akun); }
+.ingat { flex: none; display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 8px 0 2px; border-top: 1px solid var(--line); scrollbar-width: none; font-size: 12px; color: var(--muted); }
+.ingat::-webkit-scrollbar { display: none; }
+.ingat .chip { flex: none; white-space: nowrap; min-height: 32px; border-color: var(--akun); color: var(--akun); background: var(--akun-soft); }
+.ingat .chip.telat { border-color: var(--danger); color: var(--danger); background: transparent; }
+
 /* HP: satu panel per tab */
 @media (max-width: 899px) {
   .panel { display: none; }
-  .app[data-view="catat"] #p-catat, .app[data-view="ringkasan"] #p-ringkasan, .app[data-view="analisis"] #p-analisis { display: flex; }
+  .app[data-view="catat"] #p-catat, .app[data-view="ringkasan"] #p-ringkasan, .app[data-view="analisis"] #p-analisis, .app[data-view="hutang"] #p-hutang { display: flex; }
 }
 /* Laptop: tiga kolom, tab bawah disembunyikan */
 @media (min-width: 900px) {
   .main { grid-template-columns: 252px minmax(340px, 420px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 32px; }
   .nav { display: none; }
   .desk-only { display: flex; }
-  .app[data-view="analisis"] #p-ringkasan, .app:not([data-view="analisis"]) #p-analisis { display: none; }
+  .app[data-view="analisis"] #p-ringkasan, .app[data-view="hutang"] #p-ringkasan, .app:not([data-view="analisis"]) #p-analisis, .app:not([data-view="hutang"]) #p-hutang { display: none; }
   .top { padding-block: 20px 12px; }
   .scrim { align-items: center; }
   .sheet { border-radius: 22px; }
@@ -392,6 +421,7 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
 
     <section class="panel" id="p-catat" aria-label="Catat transaksi">
       <div class="feed" id="feed" role="log" aria-live="polite"></div>
+      <div class="ingat" id="ingat" hidden aria-label="Tagihan yang mendekati jatuh tempo"></div>
       <div class="kosong" id="kosong" hidden aria-label="Hari yang belum dicatat"></div>
       <div class="saran" id="saran" hidden aria-label="Saran nama"></div>
       <form class="composer" id="composer" autocomplete="off">
@@ -411,6 +441,10 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
     <section class="panel" id="p-analisis" aria-label="Analisis dan pencarian">
       <div class="scroll" id="analisis"></div>
     </section>
+
+    <section class="panel" id="p-hutang" aria-label="Hutang dan cicilan">
+      <div class="scroll" id="hutang"></div>
+    </section>
   </main>
 
   <nav class="nav" aria-label="Tampilan">
@@ -425,6 +459,10 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
     <button type="button" id="navAnalisis">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l5-6 4 3 7-9"/><circle cx="20" cy="6" r="1.2"/></svg>
       Analisis
+    </button>
+    <button type="button" id="navHutang">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>
+      Hutang
     </button>
   </nav>
 
@@ -477,6 +515,53 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
     </div>
   </div>
 
+  <div class="scrim" id="scrimH" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="hJudul">
+      <h2 id="hJudul">Hutang baru</h2>
+      <form class="form" id="hForm" autocomplete="off">
+        <div class="seg" id="hArah" role="group" aria-label="Jenis" style="margin:0">
+          <button type="button" data-arah="hutang" aria-pressed="true">Aku berhutang</button><button type="button" data-arah="piutang" aria-pressed="false">Dihutangi</button>
+        </div>
+        <label for="hNama">Nama<input id="hNama" type="text" maxlength="40" required placeholder="mis. Budi, Cicilan HP, Paylater"></label>
+        <label for="hTotal">Total (Rp)<input id="hTotal" type="text" inputmode="numeric" required placeholder="mis. 3jt atau 3000000"></label>
+        <div class="two">
+          <label for="hTenor">Dicicil berapa kali<input id="hTenor" type="text" inputmode="numeric" placeholder="kosong = sekali bayar"></label>
+          <label for="hTempo">Jatuh tempo tgl<input id="hTempo" type="text" inputmode="numeric" placeholder="1-31 (boleh kosong)"></label>
+        </div>
+        <div id="hBaru">
+          <label class="cek" for="hCatat"><input id="hCatat" type="checkbox"><span id="hCatatTeks"></span></label>
+          <label for="hDompet" id="hRowDompet" style="margin-top:10px">Dompet<select id="hDompet"></select></label>
+        </div>
+        <div id="hRiwayatBox" hidden><div class="sec-note" style="margin-bottom:4px">Riwayat pembayaran</div><ul class="hu-riwayat" id="hRiwayat"></ul></div>
+        <div class="actions">
+          <button type="button" class="btn danger" id="hHapus">Hapus</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn" id="hTutup">Tutup</button>
+          <button type="submit" class="btn primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="scrim" id="scrimB" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bJudul">
+      <h2 id="bJudul">Catat pembayaran</h2>
+      <form class="form" id="bForm" autocomplete="off">
+        <p class="sec-note" id="bInfo" style="margin:0"></p>
+        <div class="two">
+          <label for="bJumlah">Jumlah (Rp)<input id="bJumlah" type="text" inputmode="numeric" required></label>
+          <label for="bTgl">Tanggal<input id="bTgl" type="date" required></label>
+        </div>
+        <label for="bDompet" id="bDompetLabel">Dari dompet<select id="bDompet"></select></label>
+        <div class="actions">
+          <span class="spacer"></span>
+          <button type="button" class="btn" id="bTutup">Batal</button>
+          <button type="submit" class="btn primary" id="bSimpan">Catat</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="set-page" id="setPage" role="dialog" aria-modal="true" aria-labelledby="setJudul" hidden>
     <div class="set-isi">
       <div class="set-kepala"><button type="button" class="iconbtn" id="setKembali" aria-label="Kembali">←</button><h2 id="setJudul">Pengaturan</h2></div>
@@ -507,6 +592,9 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
             <li><code>/saldo 250rb</code> sesuaikan saldo</li>
             <li><code>/rekap</code> ringkasan bulan ini</li>
             <li><code>/hapus</code> hapus catatan terakhir</li>
+            <li><code>hutang budi 500rb</code> atau <code>cicilan hp 3jt 12x tgl 25</code> mencatat hutang dan cicilan (menu Hutang)</li>
+            <li><code>bayar hp</code> atau <code>bayar hp 250rb</code> mencatat bayar cicilan. <code>terima budi 100rb</code> bila Budi membayar hutangnya padamu</li>
+            <li><code>piutang budi 200rb</code> mencatat uang yang dipinjam orang lain darimu. <code>/hutang</code> ringkasan</li>
             <li><code>/impor</code> pindahkan data dari file CSV</li>
           </ul>
         </details>
@@ -529,7 +617,7 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
   var TIPE = {
     Pemasukan: ['Gaji Utama', 'Freelance', 'Bonus', 'Jualan Online', 'Komisi', 'Saham/Dividen', 'Cashback', 'Lainnya'],
     Pengeluaran: ['Makan', 'Belanja', 'Hiburan', 'Jajan', 'Transport', 'Kesehatan', 'Fashion', 'Top Up', 'Traveling', 'Kebutuhan Rumah', 'Pendidikan', 'Lainnya'],
-    Tagihan: ['Kos/Kontrakan', 'Listrik', 'Air', 'WiFi', 'Cicilan Motor', 'Asuransi', 'Donasi', 'Lainnya'],
+    Tagihan: ['Kos/Kontrakan', 'Listrik', 'Air', 'WiFi', 'Cicilan Motor', 'Cicilan/Hutang', 'Asuransi', 'Donasi', 'Lainnya'],
     Tabungan: ['Dana Darurat', 'Reksa Dana', 'Emas', 'Saham', 'Cash/Tabungan', 'Liburan', 'Gadget', 'Pendidikan', 'Pensiun', 'Bisnis', 'Properti', 'Lainnya']
   };
   var URUT_TIPE = ['Pengeluaran', 'Tagihan', 'Tabungan', 'Pemasukan'];
@@ -696,7 +784,7 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
 
   /* ================= Data ================= */
   var KEY = 'sipeal.keuangan.v2', KEY_LAMA = 'sipeal.keuangan.v1';
-  var state = { tx: [], dompet: salinDompet(), chats: {}, aktif: 'w-cash', lingkup: 'dompet', contoh: false, bulan: hariIni().slice(0, 7), nol: {}, catTipe: 'Pengeluaran', an: { q: '', tipe: 'Pengeluaran', rentang: 6, kat: '', banyak: 40 }, edit: null, editD: null };
+  var state = { tx: [], hutang: [], hu: { arah: 'hutang' }, dompet: salinDompet(), chats: {}, aktif: 'w-cash', lingkup: 'dompet', contoh: false, bulan: hariIni().slice(0, 7), nol: {}, catTipe: 'Pengeluaran', an: { q: '', tipe: 'Pengeluaran', rentang: 6, kat: '', banyak: 40 }, edit: null, editD: null };
   var idSeq = 0;
   function newId(p) { idSeq++; return p + Date.now().toString(36) + idSeq + Math.random().toString(36).slice(2, 5); }
 
@@ -709,7 +797,7 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
   function paket() {
     var chats = {};
     Object.keys(state.chats).forEach(function (k) { if (Array.isArray(state.chats[k])) chats[k] = state.chats[k].slice(-60); });
-    return JSON.stringify({ v: 2, tx: state.tx, dompet: state.dompet, chats: chats, aktif: state.aktif, lingkup: state.lingkup, contoh: state.contoh, nol: state.nol });
+    return JSON.stringify({ v: 2, tx: state.tx, hutang: state.hutang, dompet: state.dompet, chats: chats, aktif: state.aktif, lingkup: state.lingkup, contoh: state.contoh, nol: state.nol });
   }
   function simpanLokal() { try { localStorage.setItem(KEY, paket()); } catch (e) {} }
   function simpan() { simpanLokal(); if (window.SipealAwan) window.SipealAwan.dorong(); }
@@ -730,14 +818,15 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
     state.lingkup = o.lingkup === 'semua' ? 'semua' : 'dompet';
     state.contoh = !!o.contoh;
     state.nol = o.nol && typeof o.nol === 'object' ? o.nol : {};
+    state.hutang = Array.isArray(o.hutang) ? o.hutang.filter(function (x) { return x && typeof x.id === 'string' && typeof x.nama === 'string' && x.total > 0; }) : [];
     return true;
   }
   function resetLokal() {
-    state.tx = []; state.dompet = salinDompet(); state.chats = {}; state.aktif = 'w-cash'; state.lingkup = 'dompet'; state.contoh = false; state.nol = {};
+    state.tx = []; state.dompet = salinDompet(); state.chats = {}; state.aktif = 'w-cash'; state.lingkup = 'dompet'; state.contoh = false; state.nol = {}; state.hutang = [];
     simpanLokal(); renderAll();
   }
   function buatTx(o) {
-    return { id: newId('t'), tgl: o.tgl, nama: o.nama, tipe: o.tipe, sub: o.sub, jumlah: o.jumlah, t: Date.now() + (idSeq / 1000), contoh: !!o.contoh, w: o.w || 'w-cash', ke: o.ke || '' };
+    return { id: newId('t'), tgl: o.tgl, nama: o.nama, tipe: o.tipe, sub: o.sub, jumlah: o.jumlah, t: Date.now() + (idSeq / 1000), contoh: !!o.contoh, w: o.w || 'w-cash', ke: o.ke || '', h: o.h || '' };
   }
   function isiContoh() {
     var now = new Date(), hari = now.getDate(), bulanIni = iso(now).slice(0, 7), bulanLalu = geserBulan(bulanIni, -1), C = 'w-cash', E = 'w-ewallet', T = 'w-tabungan';
@@ -979,8 +1068,12 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
     } else if (low.indexOf('/impor') === 0) {
       pesanTeks('Pilih file CSV berisi kolom: tanggal, nama, jenis, kategori, jumlah. Isinya masuk ke dompet ' + dm.nama + '.');
       setTimeout(function () { $('#fileImpor').click(); }, 0);
+    } else if (low.indexOf('/hutang') === 0) {
+      ringkasHutang();
     } else if (low.charAt(0) === '/') {
-      pesanTeks('Perintah tidak dikenal. Pakai /rekap, /hapus, /saldo, /impor, atau tulis transaksi.');
+      pesanTeks('Perintah tidak dikenal. Pakai /rekap, /hapus, /saldo, /hutang, /impor, atau tulis transaksi.');
+    } else if (bacaHutangPesan(teks, tglPilih, dm)) {
+      // sudah ditangani sebagai hutang/cicilan
     } else if ((bh = bacaBanyakHari(teks, tglPilih))) {
       siapkanBanyak(bh);
     } else {
@@ -1512,7 +1605,8 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
   function saklarDesktop(aktif) {
     return h('div', { class: 'seg desk-only', role: 'group', 'aria-label': 'Tampilan kanan' },
       h('button', { type: 'button', 'aria-pressed': aktif === 'ringkasan' ? 'true' : 'false', text: 'Ringkasan', onclick: function () { pilihTampilan('ringkasan'); } }),
-      h('button', { type: 'button', 'aria-pressed': aktif === 'analisis' ? 'true' : 'false', text: 'Analisis', onclick: function () { pilihTampilan('analisis'); } }));
+      h('button', { type: 'button', 'aria-pressed': aktif === 'analisis' ? 'true' : 'false', text: 'Analisis', onclick: function () { pilihTampilan('analisis'); } }),
+      h('button', { type: 'button', 'aria-pressed': aktif === 'hutang' ? 'true' : 'false', text: 'Hutang', onclick: function () { pilihTampilan('hutang'); } }));
   }
   function labelRentang(n) { return n === 0 ? 'semua waktu' : n + ' bulan terakhir'; }
   function renderAnalisis() {
@@ -1692,11 +1786,258 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
     tutupDompet(); simpan(); renderAll(); toast('Dompet dihapus');
   }
 
+  /* ================= Hutang & cicilan ================= */
+  // Hutang disimpan terpisah; pembayarannya adalah transaksi biasa yang bertanda tx.h = id hutang,
+  // jadi saldo dompet, riwayat, Analisis dan pembatalan ikut benar tanpa catatan ganda.
+  var SUB_CICILAN = 'Cicilan/Hutang';
+  function hutangById(id) { return state.hutang.filter(function (x) { return x.id === id; })[0] || null; }
+  function hariDalamBulan(y, m) { return new Date(y, m, 0).getDate(); }
+  function infoHutang(hu) {
+    var bayar = 0, bln = {};
+    state.tx.forEach(function (t) { if (t.h === hu.id) { bayar += t.jumlah; bln[t.tgl.slice(0, 7)] = 1; } });
+    var sisa = Math.max(0, hu.total - bayar), tenor = hu.tenor > 1 ? hu.tenor : 1;
+    var cicil = tenor > 1 ? Math.ceil(hu.total / tenor) : hu.total;
+    var ke = tenor > 1 ? (sisa === 0 ? tenor : Math.min(tenor, Math.floor(bayar / cicil))) : (sisa === 0 ? 1 : 0);
+    var info = { bayar: bayar, sisa: sisa, lunas: sisa === 0, tenor: tenor, cicil: cicil, ke: ke, persen: Math.min(100, Math.round(bayar / hu.total * 100)), berikut: Math.min(cicil, sisa), tempo: null, hariLagi: null };
+    if (!info.lunas && hu.tempo > 0) {
+      var p = String(hu.mulai || hariIni()).split('-').map(Number), y = p[0], m = p[1], d = '', n;
+      for (n = 0; n < 600; n++) {
+        d = y + '-' + pad(m) + '-' + pad(Math.min(hu.tempo, hariDalamBulan(y, m)));
+        if (d >= hu.mulai && (tenor === 1 || !bln[y + '-' + pad(m)])) break;
+        m++; if (m > 12) { m = 1; y++; }
+      }
+      info.tempo = d; info.hariLagi = Math.round((dariIso(d) - dariIso(hariIni())) / 86400000);
+    }
+    return info;
+  }
+  function labelTempo(info) {
+    if (info.tempo === null) return null;
+    var n = info.hariLagi;
+    if (n < 0) return { teks: 'Terlambat ' + (-n) + ' hari', kelas: 'telat' };
+    if (n === 0) return { teks: 'Jatuh tempo hari ini', kelas: 'dekat' };
+    if (n <= 3) return { teks: 'Jatuh tempo ' + n + ' hari lagi', kelas: 'dekat' };
+    return { teks: 'Jatuh tempo ' + labelPendek(info.tempo), kelas: '' };
+  }
+  function labelJenisHutang(hu) { return hu.arah === 'piutang' ? 'Piutang' : (hu.tenor > 1 ? 'Cicilan' : 'Hutang'); }
+  function catatBayar(hu, jumlah, tgl, wid) {   // membuat transaksi pembayaran/penerimaan, mengembalikan { tx, item }
+    var piutang = hu.arah === 'piutang';
+    var tipe = piutang ? 'Pemasukan' : 'Tagihan', sub = piutang ? 'Lainnya' : SUB_CICILAN;
+    var nama = piutang ? 'Terima dari ' + hu.nama : (hu.tenor > 1 ? 'Cicilan ' : 'Bayar hutang ') + hu.nama;
+    var tx = buatTx({ tgl: tgl, nama: nama, tipe: tipe, sub: sub, jumlah: jumlah, w: wid, h: hu.id });
+    state.tx.push(tx);
+    return { tx: tx, item: { nama: nama, tipe: tipe, sub: sub, jumlah: jumlah, tgl: tgl } };
+  }
+  function pecahHutang(rest) {
+    var tenor = 1, tempo = 0, x = rest, m;
+    if ((m = x.match(/(\d{1,3})\s*(?:x|kali|bulan|bln)\b/i))) { tenor = +m[1]; x = x.replace(m[0], ' '); }
+    if ((m = x.match(/(?:jatuh\s*tempo|tempo|tgl|tanggal)\s*(\d{1,2})\b/i))) { tempo = +m[1]; x = x.replace(m[0], ' '); }
+    var nb = bacaNominal(x);
+    return { tenor: tenor, tempo: tempo, nominal: nb[0], nama: nb[1].replace(/\b(sebesar|senilai|dari|ke|kepada|untuk|dengan|sebanyak)\b/ig, ' ').replace(/\s+/g, ' ').trim() };
+  }
+  function kunciKecil(x) { return String(x).toLowerCase().replace(/[^a-z0-9]+/g, ''); }
+  function cariHutangNama(arah, q) {
+    var k = kunciKecil(q);
+    if (!k) return [];
+    return state.hutang.filter(function (hu) {
+      if (hu.arah !== arah || infoHutang(hu).lunas) return false;
+      var n = kunciKecil(hu.nama); return n.indexOf(k) !== -1 || k.indexOf(n) !== -1;
+    });
+  }
+  function aktifHutang(arah) { return state.hutang.filter(function (hu) { return hu.arah === arah && !infoHutang(hu).lunas; }); }
+  function tambahHutangChat(arah, rest, tgl) {
+    var p = pecahHutang(rest), contoh = arah === 'piutang' ? 'Contoh: piutang budi 200rb' : 'Contoh: hutang budi 500rb, atau cicilan hp 3jt 12x tgl 25';
+    if (!p.nama || p.nominal === null || p.nominal <= 0) { pesanTeks('Nama atau nominalnya belum terbaca. ' + contoh); return true; }
+    if (p.tenor < 1 || p.tenor > 120) { pesanTeks('Jumlah cicilan harus 1 sampai 120 kali.'); return true; }
+    if (p.tempo > 31) { pesanTeks('Tanggal jatuh tempo harus 1 sampai 31.'); return true; }
+    var hu = { id: newId('h'), arah: arah, nama: judul(p.nama), total: p.nominal, tenor: p.tenor, tempo: p.tempo, mulai: hariIni(), t: Date.now() + (idSeq / 1000) };
+    state.hutang.push(hu);
+    var inf = infoHutang(hu), baris = [(arah === 'piutang' ? 'Piutang dicatat: ' : (hu.tenor > 1 ? 'Cicilan dicatat: ' : 'Hutang dicatat: ')) + hu.nama + ' ' + rp(hu.total)];
+    if (hu.tenor > 1) baris.push(hu.tenor + ' kali, sekitar ' + rp(inf.cicil) + ' per bulan');
+    if (hu.tempo) baris.push('Jatuh tempo tiap tanggal ' + hu.tempo);
+    baris.push('Saldo dompet tidak berubah. Lihat dan kelola di menu Hutang.');
+    pesanTeks(baris.join('\n'));
+    return true;
+  }
+  function bayarHutangChat(arah, daftar, sisaTeks, tgl, dm) {
+    if (daftar.length > 1) { pesanTeks('Ada beberapa yang cocok: ' + daftar.map(function (x) { return x.nama; }).join(', ') + '. Tulis namanya lebih lengkap.'); return true; }
+    var hu = daftar[0], inf = infoHutang(hu), p = pecahHutang(sisaTeks), jml = p.nominal !== null && p.nominal > 0 ? p.nominal : inf.berikut, cat = '';
+    if (jml > inf.sisa) { jml = inf.sisa; cat = 'Nominal melebihi sisa, dicatat sebesar sisa.'; }
+    var r = catatBayar(hu, jml, tgl, dm.id), baru = infoHutang(hu);
+    pesanBot({ kind: 'catat', items: [r.item], ids: [r.tx.id], gagal: [], tgl: tgl, batal: false });
+    pesanTeks([cat, baru.lunas ? hu.nama + ' lunas.' : 'Sisa ' + hu.nama + ': ' + rp(baru.sisa) + (hu.tenor > 1 ? ' (' + baru.ke + ' dari ' + baru.tenor + ' cicilan)' : '')].filter(Boolean).join('\n'));
+    return true;
+  }
+  function bacaHutangPesan(teks, tgl, dm) {   // true = pesan ini sudah ditangani sebagai hutang/cicilan
+    var t = teks.trim(), m, sisa, pe;
+    if (/\n/.test(t)) return false;
+    var tenorAda = /(\d{1,3})\s*(?:x|kali|bulan|bln)\b/i.test(t);
+    if ((m = t.match(/^(hutang|utang|pinjam|cicilan|kredit)\s+(.+)$/i))) {
+      var kw = m[1].toLowerCase(); sisa = m[2];
+      if ((kw === 'cicilan' || kw === 'kredit') && !tenorAda) {   // "cicilan motor 800rb" tetap tagihan biasa, kecuali itu cicilan yang sudah tercatat
+        var ada = cariHutangNama('hutang', pecahHutang(sisa).nama);
+        return ada.length ? bayarHutangChat('hutang', ada, sisa, tgl, dm) : false;
+      }
+      return tambahHutangChat('hutang', sisa, tgl);
+    }
+    if ((m = t.match(/^(piutang|pinjamkan|dipinjam)\s+(.+)$/i))) return tambahHutangChat('piutang', m[2], tgl);
+    if ((m = t.match(/^(bayar|byr|lunasi|cicil)\s+(.+)$/i))) {
+      sisa = m[2]; pe = pecahHutang(sisa);
+      var q = pe.nama.replace(/\b(hutang|utang|cicilan|kredit|pinjaman)\b/ig, ' ').replace(/\s+/g, ' ').trim();
+      var cocok = cariHutangNama('hutang', q);
+      if (!cocok.length && !q && /\b(hutang|utang|cicilan|kredit|pinjaman)\b/i.test(sisa) && aktifHutang('hutang').length === 1) cocok = aktifHutang('hutang');
+      return cocok.length ? bayarHutangChat('hutang', cocok, sisa, tgl, dm) : false;
+    }
+    if ((m = t.match(/^(terima|diterima|dibayar)\s+(.+)$/i))) {
+      pe = pecahHutang(m[2]); var cp = cariHutangNama('piutang', pe.nama);
+      return cp.length ? bayarHutangChat('piutang', cp, m[2], tgl, dm) : false;
+    }
+    if ((m = t.match(/^(.+?)\s+(bayar|nyicil|cicil)\b(.*)$/i))) {
+      var cn = cariHutangNama('piutang', pecahHutang(m[1]).nama);
+      return cn.length ? bayarHutangChat('piutang', cn, m[3], tgl, dm) : false;
+    }
+    return false;
+  }
+  function ringkasHutang() {
+    var a = aktifHutang('hutang'), b = aktifHutang('piutang');
+    if (!a.length && !b.length) { pesanTeks('Belum ada hutang atau piutang. Contoh: hutang budi 500rb atau cicilan hp 3jt 12x tgl 25'); return; }
+    function baris(hu) { var i = infoHutang(hu), lt = labelTempo(i); return '• ' + hu.nama + ': sisa ' + rp(i.sisa) + (hu.tenor > 1 ? ' (' + i.ke + '/' + i.tenor + ')' : '') + (lt ? ', ' + lt.teks.toLowerCase() : ''); }
+    var out = [];
+    if (a.length) out.push('Hutangmu: ' + rp(a.reduce(function (x, hu) { return x + infoHutang(hu).sisa; }, 0))); out = out.concat(a.map(baris));
+    if (b.length) out.push('Dihutangi: ' + rp(b.reduce(function (x, hu) { return x + infoHutang(hu).sisa; }, 0))); out = out.concat(b.map(baris));
+    pesanTeks(out.join('\n'));
+  }
+
+  function renderIngat() {
+    var el = $('#ingat'), dekat = aktifHutang('hutang').map(function (hu) { return { hu: hu, i: infoHutang(hu) }; }).filter(function (x) { return x.i.hariLagi !== null && x.i.hariLagi <= 3; })
+      .sort(function (a, b) { return a.i.hariLagi - b.i.hariLagi; });
+    el.textContent = '';
+    if (!dekat.length) { el.hidden = true; return; }
+    el.hidden = false;
+    el.append(h('span', { text: 'Jatuh tempo:' }));
+    dekat.slice(0, 3).forEach(function (x) {
+      var lt = labelTempo(x.i);
+      el.append(h('button', { type: 'button', class: 'chip' + (x.i.hariLagi < 0 ? ' telat' : ''), title: 'Buka menu Hutang', onclick: function () { pilihTampilan('hutang'); } }, x.hu.nama + ' · ' + (x.i.hariLagi < 0 ? 'telat ' + (-x.i.hariLagi) + ' hari' : x.i.hariLagi === 0 ? 'hari ini' : x.i.hariLagi + ' hari lagi')));
+    });
+  }
+  function kartuHutang(hu) {
+    var i = infoHutang(hu), lt = labelTempo(i), piutang = hu.arah === 'piutang', info;
+    if (hu.tenor > 1) info = i.ke + ' dari ' + i.tenor + ' cicilan · ' + rp(i.cicil) + '/bulan';
+    else info = 'Terbayar ' + rp(i.bayar) + ' dari ' + rp(hu.total);
+    return h('div', { class: 'hu-kartu' },
+      h('div', { class: 'hu-atas' }, h('b', { text: hu.nama }), h('span', { text: i.lunas ? 'Lunas' : rp(i.sisa) })),
+      h('div', { class: 'hu-bar', role: 'img', 'aria-label': i.persen + '% terbayar' }, h('i', { style: 'width:' + i.persen + '%' })),
+      h('div', { class: 'hu-info', text: info + (i.lunas ? '' : ' · sisa ' + rp(i.sisa)) }),
+      lt && !i.lunas ? h('span', { class: 'hu-tempo ' + lt.kelas, text: lt.teks }) : null,
+      h('div', { class: 'hu-aksi' },
+        i.lunas ? null : h('button', { type: 'button', class: 'btn primary', text: piutang ? 'Terima' : 'Bayar', onclick: function () { bukaBayar(hu.id); } }),
+        h('button', { type: 'button', class: 'btn', text: 'Detail', onclick: function () { bukaHutang(hu.id); } })));
+  }
+  function renderHutang() {
+    var box = $('#hutang'), top = box.scrollTop, arah = state.hu.arah, aktif = aktifHutang(arah), lunas = state.hutang.filter(function (hu) { return hu.arah === arah && infoHutang(hu).lunas; });
+    var sisaH = aktifHutang('hutang').reduce(function (x, hu) { return x + infoHutang(hu).sisa; }, 0), sisaP = aktifHutang('piutang').reduce(function (x, hu) { return x + infoHutang(hu).sisa; }, 0);
+    box.textContent = '';
+    box.append(saklarDesktop('hutang'));
+    box.append(h('div', { class: 'hu-sum' }, h('div', {}, h('small', { text: 'Sisa hutangku' }), h('b', { text: rp(sisaH) })), h('div', {}, h('small', { text: 'Sisa piutang' }), h('b', { text: rp(sisaP) }))));
+    box.append(h('div', { class: 'seg', role: 'group', 'aria-label': 'Jenis' },
+      h('button', { type: 'button', 'aria-pressed': arah === 'hutang' ? 'true' : 'false', text: 'Aku berhutang', onclick: function () { state.hu.arah = 'hutang'; renderHutang(); } }),
+      h('button', { type: 'button', 'aria-pressed': arah === 'piutang' ? 'true' : 'false', text: 'Dihutangi', onclick: function () { state.hu.arah = 'piutang'; renderHutang(); } })));
+    box.append(h('div', { class: 'sec-head', style: 'margin-top:4px' }, h('h2', { class: 'sec-title', text: 'Aktif' }),
+      h('button', { type: 'button', class: 'btn primary', style: 'height:36px;padding:0 16px;font-size:14px', text: '+ Tambah', onclick: function () { bukaHutang(null, arah); } })));
+    if (!aktif.length) {
+      box.append(h('div', { class: 'hu-kosong' }, arah === 'hutang'
+        ? ['Belum ada hutang atau cicilan. Tulis di menu Catat, misalnya ', h('code', { text: 'cicilan hp 3jt 12x tgl 25' }), ' atau ', h('code', { text: 'hutang budi 500rb' }), '. Mencatat pembayarannya cukup ', h('code', { text: 'bayar hp' }), '.']
+        : ['Belum ada orang yang berhutang padamu. Tulis di menu Catat, misalnya ', h('code', { text: 'piutang budi 200rb' }), '. Saat dia bayar: ', h('code', { text: 'terima budi 100rb' }), '.']));
+    }
+    aktif.sort(function (a, b) { var x = infoHutang(a).hariLagi, y = infoHutang(b).hariLagi; return (x === null ? 9999 : x) - (y === null ? 9999 : y); }).forEach(function (hu) { box.append(kartuHutang(hu)); });
+    if (lunas.length) box.append(h('details', { class: 'hu-lunas' }, h('summary', { text: 'Lunas (' + lunas.length + ')' }), lunas.map(kartuHutang)));
+    box.scrollTop = top;
+  }
+
+  var hutangEdit = null, hutangArahBaru = 'hutang', hutangHapusSiap = false;
+  function angkaDari(v) { var n = bacaNominal(String(v || '').trim())[0]; return n === null || isNaN(n) ? null : n; }
+  function setArahHutang(a) {
+    hutangArahBaru = a;
+    document.querySelectorAll('#hArah button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.arah === a ? 'true' : 'false'); });
+    $('#hCatatTeks').textContent = a === 'piutang' ? 'Uangnya keluar dari dompet (dicatat sebagai pengeluaran)' : 'Uang pinjamannya masuk ke dompet (dicatat sebagai pemasukan)';
+    $('#hCatat').checked = a === 'piutang';
+    $('#hRowDompet').hidden = false;
+  }
+  function bukaHutang(id, arah) {
+    var hu = id ? hutangById(id) : null;
+    hutangEdit = hu ? hu.id : null; hutangHapusSiap = false; resetHapus('#hHapus');
+    $('#hJudul').textContent = hu ? 'Detail ' + labelJenisHutang(hu).toLowerCase() : 'Hutang atau cicilan baru';
+    $('#hNama').value = hu ? hu.nama : ''; $('#hTotal').value = hu ? String(hu.total) : '';
+    $('#hTenor').value = hu && hu.tenor > 1 ? String(hu.tenor) : ''; $('#hTempo').value = hu && hu.tempo ? String(hu.tempo) : '';
+    $('#hBaru').hidden = !!hu; $('#hHapus').hidden = !hu;
+    document.querySelectorAll('#hArah button').forEach(function (b) { b.disabled = !!hu; });
+    isiPilihDompet($('#hDompet'), dompetAktif().id);
+    setArahHutang(hu ? hu.arah : (arah || 'hutang'));
+    var box = $('#hRiwayatBox'), ul = $('#hRiwayat'); ul.textContent = '';
+    if (hu) {
+      var pay = state.tx.filter(function (t) { return t.h === hu.id; }).sort(function (a, b) { return a.tgl < b.tgl ? 1 : -1; });
+      pay.forEach(function (t) { var d = dompetById(dw(t)); ul.append(h('li', {}, h('span', { text: labelPendek(t.tgl) + (d ? ' · ' + d.nama : '') }), h('span', { text: rp(t.jumlah) }))); });
+      box.hidden = !pay.length;
+    } else box.hidden = true;
+    $('#scrimH').hidden = false; $('#hNama').focus();
+  }
+  function tutupHutang() { $('#scrimH').hidden = true; hutangEdit = null; hutangHapusSiap = false; resetHapus('#hHapus'); }
+  function simpanHutang(e) {
+    e.preventDefault();
+    var nama = $('#hNama').value.trim(), total = angkaDari($('#hTotal').value), tenorT = $('#hTenor').value.trim(), tempoT = $('#hTempo').value.trim();
+    var tenor = tenorT ? parseInt(tenorT, 10) : 1, tempo = tempoT ? parseInt(tempoT, 10) : 0;
+    if (!nama) { toast('Isi namanya'); return; }
+    if (!total || total <= 0) { toast('Isi total dengan angka'); return; }
+    if (!(tenor >= 1 && tenor <= 120)) { toast('Cicilan 1 sampai 120 kali'); return; }
+    if (!(tempo >= 0 && tempo <= 31)) { toast('Tanggal jatuh tempo 1 sampai 31'); return; }
+    var hu = hutangEdit ? hutangById(hutangEdit) : null;
+    if (hu) { hu.nama = nama; hu.total = total; hu.tenor = tenor; hu.tempo = tempo; }
+    else {
+      hu = { id: newId('h'), arah: hutangArahBaru, nama: nama, total: total, tenor: tenor, tempo: tempo, mulai: hariIni(), t: Date.now() + (idSeq / 1000) };
+      state.hutang.push(hu);
+      if ($('#hCatat').checked) {
+        var piutang = hu.arah === 'piutang';
+        state.tx.push(buatTx({ tgl: hariIni(), nama: (piutang ? 'Pinjamkan ke ' : 'Pinjaman dari ') + nama, tipe: piutang ? 'Pengeluaran' : 'Pemasukan', sub: 'Lainnya', jumlah: total, w: $('#hDompet').value }));
+      }
+      state.hu.arah = hu.arah;
+    }
+    tutupHutang(); simpan(); renderAll(); toast('Tersimpan');
+  }
+  function hapusHutangIni() {
+    if (!hutangHapusSiap) { hutangHapusSiap = true; var b = $('#hHapus'); b.textContent = 'Yakin hapus?'; b.classList.add('armed'); return; }
+    var id = hutangEdit, n = 0;
+    state.tx.forEach(function (t) { if (t.h === id) { t.h = ''; n++; } });   // riwayat pembayaran tetap ada di catatan, hanya putus dari hutang ini
+    state.hutang = state.hutang.filter(function (x) { return x.id !== id; });
+    tutupHutang(); simpan(); renderAll(); toast(n ? 'Dihapus. ' + n + ' catatan pembayaran tetap ada di riwayat' : 'Dihapus');
+  }
+  var bayarId = null;
+  function bukaBayar(id) {
+    var hu = hutangById(id); if (!hu) return;
+    var i = infoHutang(hu), piutang = hu.arah === 'piutang';
+    bayarId = id;
+    $('#bJudul').textContent = piutang ? 'Catat penerimaan' : (hu.tenor > 1 ? 'Bayar cicilan' : 'Bayar hutang');
+    $('#bInfo').textContent = hu.nama + ' · sisa ' + rp(i.sisa) + (hu.tenor > 1 ? ' · cicilan ke-' + Math.min(i.tenor, i.ke + 1) + ' dari ' + i.tenor : '');
+    $('#bJumlah').value = String(i.berikut); $('#bTgl').value = hariIni(); $('#bTgl').max = hariIni();
+    $('#bDompetLabel').firstChild.textContent = piutang ? 'Masuk ke dompet' : 'Dibayar dari dompet';
+    isiPilihDompet($('#bDompet'), dompetAktif().id);
+    $('#bSimpan').textContent = piutang ? 'Catat penerimaan' : 'Catat pembayaran';
+    $('#scrimB').hidden = false; $('#bJumlah').focus();
+  }
+  function tutupBayar() { $('#scrimB').hidden = true; bayarId = null; }
+  function simpanBayar(e) {
+    e.preventDefault();
+    var hu = hutangById(bayarId); if (!hu) { tutupBayar(); return; }
+    var i = infoHutang(hu), jml = angkaDari($('#bJumlah').value);
+    if (!jml || jml <= 0) { toast('Isi jumlah dengan angka'); return; }
+    if (jml > i.sisa) { toast('Melebihi sisa (' + rp(i.sisa) + ')'); return; }
+    catatBayar(hu, jml, $('#bTgl').value || hariIni(), $('#bDompet').value);
+    tutupBayar(); simpan(); renderAll(); toast(infoHutang(hu).lunas ? hu.nama + ' lunas' : 'Tercatat');
+  }
+
   /* ================= Render & kontrol ================= */
   var CONTOH_KETIK = { cash: 'makan 25rb minum 10rb', ewallet: 'gojek 22rb', bank: 'gaji 8,5jt', tabungan: 'terima bunga 12rb', lain: 'tulis transaksi' };
   function renderAll() {
     if (!dompetById(state.aktif)) state.aktif = state.dompet[0].id;
-    tema(); renderKartu(); renderChat(); renderRingkasan(); renderAnalisis(); renderSaran(); renderKosong();
+    tema(); renderKartu(); renderChat(); renderRingkasan(); renderAnalisis(); renderHutang(); renderIngat(); renderSaran(); renderKosong();
     var dm = dompetAktif(); $('#teks').placeholder = dm.nama + ': ' + (CONTOH_KETIK[dm.jenis] || CONTOH_KETIK.lain);
   }
   function segarkanKirim() { $('#kirim').disabled = !$('#teks').value.trim(); }
@@ -1712,6 +2053,7 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
     $('#navCatat').setAttribute('aria-current', v === 'catat' ? 'page' : 'false');
     $('#navRingkasan').setAttribute('aria-current', v === 'ringkasan' ? 'page' : 'false');
     $('#navAnalisis').setAttribute('aria-current', v === 'analisis' ? 'page' : 'false');
+    $('#navHutang').setAttribute('aria-current', v === 'hutang' ? 'page' : 'false');
     if (v === 'catat') { var f = $('#feed'); f.scrollTop = f.scrollHeight; }
   }
 
@@ -1745,6 +2087,15 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
     $('#navCatat').addEventListener('click', function () { pilihTampilan('catat'); });
     $('#navRingkasan').addEventListener('click', function () { pilihTampilan('ringkasan'); });
     $('#navAnalisis').addEventListener('click', function () { pilihTampilan('analisis'); });
+    $('#navHutang').addEventListener('click', function () { pilihTampilan('hutang'); });
+    $('#hForm').addEventListener('submit', simpanHutang);
+    $('#hTutup').addEventListener('click', tutupHutang);
+    $('#hHapus').addEventListener('click', hapusHutangIni);
+    $('#scrimH').addEventListener('click', function (e) { if (e.target === $('#scrimH')) tutupHutang(); });
+    document.querySelectorAll('#hArah button').forEach(function (b) { b.addEventListener('click', function () { if (!hutangEdit) setArahHutang(b.dataset.arah); }); });
+    $('#bForm').addEventListener('submit', simpanBayar);
+    $('#bTutup').addEventListener('click', tutupBayar);
+    $('#scrimB').addEventListener('click', function (e) { if (e.target === $('#scrimB')) tutupBayar(); });
     $('#total').addEventListener('click', bukaGabungan);
 
     $('#eTipe').addEventListener('change', function () { isiSub($('#eTipe').value, null); });
@@ -1754,7 +2105,7 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
     $('#scrimD').addEventListener('click', function (e) { if (e.target === $('#scrimD')) tutupDompet(); });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
-      if (!$('#scrim').hidden) tutupEdit(); else if (!$('#scrimD').hidden) tutupDompet();
+      if (!$('#scrim').hidden) tutupEdit(); else if (!$('#scrimD').hidden) tutupDompet(); else if (!$('#scrimH').hidden) tutupHutang(); else if (!$('#scrimB').hidden) tutupBayar();
     });
     $('#eHapus').addEventListener('click', function () {
       if (!hapusSiap) { hapusSiap = true; var b = $('#eHapus'); b.textContent = 'Yakin hapus?'; b.classList.add('armed'); return; }
@@ -1783,7 +2134,7 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
     state.pasti = true; renderAll(); pilihTampilan('catat');
   }
 
-  window.Sipeal = { renderAll: renderAll, simpanLokal: simpanLokal, resetLokal: resetLokal, toast: toast, bacaImpor: bacaImpor, pecahPesan: pecahPesan, bacaNominal: bacaNominal, tentukanKategori: tentukanKategori,
+  window.Sipeal = { infoHutang: infoHutang, renderAll: renderAll, simpanLokal: simpanLokal, resetLokal: resetLokal, toast: toast, bacaImpor: bacaImpor, pecahPesan: pecahPesan, bacaNominal: bacaNominal, tentukanKategori: tentukanKategori,
     bacaTransfer: bacaTransfer, state: state, hitungBulan: hitungBulan, saldoDompet: saldoDompet, totalSaldo: totalSaldo, saring: saring, tanggalDari: tanggalDari, bacaBanyakHari: bacaBanyakHari, hariKosong: hariKosong, saranUntuk: saranUntuk, namaSering: namaSering, kirim: kirimPesan, pilihDompet: pilihDompet, rp: rp };
   mulai();
 })();

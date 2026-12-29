@@ -1,5 +1,5 @@
 /* Sipeal: lapisan penyimpanan akun (Firebase Auth + Firestore).
-   Dua koleksi per pengguna: users/{uid}/tx (transaksi) dan users/{uid}/dompet (dompet).
+   Tiga koleksi per pengguna: users/{uid}/tx (transaksi), users/{uid}/dompet (dompet), users/{uid}/hutang (hutang dan cicilan).
    Kalau firebase-config.js belum diisi, aplikasi tetap jalan dalam mode lokal. */
 (function () {
   'use strict';
@@ -10,21 +10,28 @@
   var statusEl = $('#akunStatus'), btn = $('#akunBtn');
   if (!S || !statusEl || !btn) return;
 
-  var A = { user: null, auth: null, db: null, armTimer: null, tx: null, dompet: null };
+  var A = { user: null, auth: null, db: null, armTimer: null, tx: null, dompet: null, hutang: null };
   var DEFAULT_ID = { 'w-cash': 1, 'w-ewallet': 1, 'w-tabungan': 1 };
 
   /* ---------- bentuk data ---------- */
-  function kunciTx(t) { return JSON.stringify([t.tgl, t.nama, t.tipe, t.sub, t.jumlah, t.t, t.w, t.ke || '']); }
-  function dataTx(t) { return { tgl: t.tgl, nama: t.nama, tipe: t.tipe, sub: t.sub, jumlah: t.jumlah, t: t.t, w: t.w || 'w-cash', ke: t.ke || '' }; }
+  function kunciTx(t) { return JSON.stringify([t.tgl, t.nama, t.tipe, t.sub, t.jumlah, t.t, t.w, t.ke || '', t.h || '']); }
+  function dataTx(t) { return { tgl: t.tgl, nama: t.nama, tipe: t.tipe, sub: t.sub, jumlah: t.jumlah, t: t.t, w: t.w || 'w-cash', ke: t.ke || '', h: t.h || '' }; }
   function dariTx(d) {
     var o = d.data();   // catatan lama (sebelum ada dompet) tidak punya w: dianggap milik Cash
-    return { id: d.id, tgl: String(o.tgl), nama: String(o.nama), tipe: String(o.tipe), sub: String(o.sub), jumlah: Number(o.jumlah), t: Number(o.t) || 0, contoh: false, w: o.w ? String(o.w) : 'w-cash', ke: o.ke ? String(o.ke) : '' };
+    return { id: d.id, tgl: String(o.tgl), nama: String(o.nama), tipe: String(o.tipe), sub: String(o.sub), jumlah: Number(o.jumlah), t: Number(o.t) || 0, contoh: false, w: o.w ? String(o.w) : 'w-cash', ke: o.ke ? String(o.ke) : '', h: o.h ? String(o.h) : '' };
   }
   function kunciDm(d, urut) { return JSON.stringify([d.nama, d.jenis, d.warna, d.saldoAwal, urut]); }
   function dataDm(d, urut) { return { nama: d.nama, jenis: d.jenis, warna: d.warna, saldoAwal: d.saldoAwal, urut: urut }; }
   function dariDm(doc) {
     var o = doc.data();
     return { id: doc.id, nama: String(o.nama), jenis: String(o.jenis), warna: String(o.warna), saldoAwal: Math.max(0, Number(o.saldoAwal) || 0), _urut: Number(o.urut) || 0 };
+  }
+
+  function kunciHu(x) { return JSON.stringify([x.arah, x.nama, x.total, x.tenor, x.tempo, x.mulai, x.t]); }
+  function dataHu(x) { return { arah: x.arah, nama: x.nama, total: x.total, tenor: x.tenor || 1, tempo: x.tempo || 0, mulai: x.mulai, t: x.t || 0 }; }
+  function dariHu(d) {
+    var o = d.data();
+    return { id: d.id, arah: o.arah === 'piutang' ? 'piutang' : 'hutang', nama: String(o.nama), total: Math.max(1, Number(o.total) || 1), tenor: Math.max(1, Number(o.tenor) || 1), tempo: Math.max(0, Number(o.tempo) || 0), mulai: String(o.mulai || ''), t: Number(o.t) || 0 };
   }
 
   /* ---------- sinkron satu koleksi ---------- */
@@ -70,6 +77,25 @@
   }
 
   function bangun() {
+    A.hutang = buatSinkron({
+      nama: 'hutang',
+      ambil: function () { return S.state.hutang; },
+      kunci: kunciHu, data: dataHu,
+      terima: function (snap, pertama, s) {
+        var awan = snap.docs.map(dariHu), idAwan = {};
+        awan.forEach(function (x) { idAwan[x.id] = true; s.peta[x.id] = kunciHu(x); });
+        if (pertama) {
+          var lokalSaja = S.state.hutang.filter(function (x) { return !idAwan[x.id]; });
+          S.state.hutang = awan.concat(lokalSaja);
+          S.simpanLokal(); S.renderAll();
+          s.dorong();
+        } else {
+          S.state.hutang = awan;
+          Object.keys(s.peta).forEach(function (id) { if (!idAwan[id]) delete s.peta[id]; });
+          S.simpanLokal(); S.renderAll();
+        }
+      }
+    });
     A.tx = buatSinkron({
       nama: 'tx',
       ambil: function () { return S.state.tx; },
@@ -120,7 +146,7 @@
     btn.hidden = false; btn.className = 'akun-btn';
     if (!siap) { statusEl.textContent = 'Data di perangkat ini'; btn.hidden = true; return; }
     if (!A.user) { statusEl.textContent = 'Belum masuk'; btn.textContent = 'Masuk dengan Google'; btn.classList.add('utama'); return; }
-    var pending = (A.tx && A.tx.pending) || (A.dompet && A.dompet.pending);
+    var pending = (A.tx && A.tx.pending) || (A.dompet && A.dompet.pending) || (A.hutang && A.hutang.pending);
     var st = !navigator.onLine ? 'Offline · tersimpan di perangkat' : pending ? 'Menyimpan…' : 'Tersinkron';
     statusEl.textContent = st + ' · ' + (A.user.email || '');
     btn.textContent = 'Keluar';
@@ -128,6 +154,7 @@
   function dorong() {
     // dompet dikirim lebih dulu supaya catatan tidak pernah menunjuk dompet yang belum ada di akun
     if (A.dompet) A.dompet.dorong();
+    if (A.hutang) A.hutang.dorong();
     if (A.tx) A.tx.dorong();
   }
 
@@ -165,9 +192,9 @@
     bangun();
     A.auth.onAuthStateChanged(function (u) {
       var sebelum = A.user; A.user = u;
-      if (u) { A.dompet.dengar(); A.tx.dengar(); }
+      if (u) { A.dompet.dengar(); A.hutang.dengar(); A.tx.dengar(); }
       else {
-        A.tx.berhenti(); A.dompet.berhenti();
+        A.tx.berhenti(); A.dompet.berhenti(); A.hutang.berhenti();
         if (sebelum) S.resetLokal();   // baru saja keluar: kosongkan data lokal supaya tidak terbaca orang lain di perangkat ini
       }
       tampilkan();
