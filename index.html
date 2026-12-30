@@ -2082,7 +2082,7 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
   function renderAll() {
     if (!dompetById(state.aktif)) state.aktif = state.dompet[0].id;
     tema(); renderKartu(); renderChat(); renderRingkasan(); renderAnalisis(); renderHutang(); renderIngat(); renderSaran(); renderKosong();
-    var dm = dompetAktif(); $('#teks').placeholder = dm.nama + ': ' + (CONTOH_KETIK[dm.jenis] || CONTOH_KETIK.lain);
+    var dm = dompetAktif(), ctk = CONTOH_KETIK[dm.jenis] || CONTOH_KETIK.lain; $('#teks').placeholder = (dm.nama + ': ' + ctk).length > 24 ? ctk : dm.nama + ': ' + ctk;   // contoh saja bila terlalu panjang, supaya tidak terpotong di layar sempit
   }
   function segarkanKirim() { $('#kirim').disabled = !$('#teks').value.trim(); }
   function segarkanTanggal() {

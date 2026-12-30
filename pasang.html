@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pasang Sipeal</title>
+<meta name="description" content="Sipeal by begrowth: catat keuangan secepat chat. Gratis, dipasang langsung dari browser, tanpa Play Store.">
+<meta name="theme-color" content="#0B3D30">
+<meta property="og:title" content="Sipeal: catat uang secepat chat">
+<meta property="og:description" content="Ketik “makan siang 25rb”, selesai. Pasang gratis langsung dari browser.">
+<meta property="og:image" content="https://akhmadadrian0712-collab.github.io/sipeal/pasang/chat.webp">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root {
+  --bg: #F3F7F4; --surface: #FFFFFF; --surface-2: #E6EFE9; --ink: #0E2A22; --muted: #52695F; --line: #D5E2DA;
+  --hijau: #0B6B52; --hijau-2: #22B88B; --hijau-soft: #DDF3EA; --gelap: #0B3D30; --kuning: #FFD60A; --merah: #B3261E;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #08140F; --surface: #10211A; --surface-2: #17302A; --ink: #E8F4EE; --muted: #9DB5AA; --line: #1F3A31;
+    --hijau-soft: #12392D; --merah: #FF9B8F; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #08140F; --surface: #10211A; --surface-2: #17302A; --ink: #E8F4EE; --muted: #9DB5AA; --line: #1F3A31;
+  --hijau-soft: #12392D; --merah: #FF9B8F; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.55 var(--font); -webkit-text-size-adjust: 100%;
+  padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1040px; margin: 0 auto; }
+h1, h2, h3 { line-height: 1.12; margin: 0; letter-spacing: -.02em; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--hijau); }
+:root[data-theme="dark"] a, :root:not([data-theme="light"]) a { color: var(--hijau-2); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) a { color: var(--hijau); } }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--kuning); outline-offset: 3px; border-radius: 8px; }
+
+/* header */
+.atas { display: flex; align-items: center; justify-content: space-between; padding: 18px 0 6px; }
+.merek { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: -.02em; }
+.merek i { width: 36px; height: 36px; border-radius: 11px; background: linear-gradient(135deg, var(--hijau), var(--hijau-2)); color: #fff; display: grid; place-items: center; font-style: normal; font-weight: 800; }
+.merek small { font-weight: 500; color: var(--muted); font-size: 14px; letter-spacing: 0; }
+.atas a.buka { font-weight: 600; font-size: 14px; text-decoration: none; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); background: var(--surface); }
+
+/* hero */
+.hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 28px; align-items: center; padding: 28px 0 48px; }
+.hero h1 { font-size: clamp(38px, 7.4vw, 66px); font-weight: 800; }
+.hero h1 em { font-style: normal; background: linear-gradient(90deg, var(--hijau), var(--hijau-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero .lead { margin-top: 16px; font-size: clamp(17px, 2.4vw, 20px); color: var(--muted); max-width: 30em; }
+.pasang { margin-top: 26px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.btn-besar { display: inline-flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 30px; border: 0; border-radius: 999px; color: #fff; font-weight: 700; font-size: 19px;
+  background: linear-gradient(135deg, var(--hijau), var(--hijau-2)); box-shadow: 0 12px 30px -8px rgba(11, 107, 82, .55); transition: transform .15s ease, box-shadow .15s ease; }
+.btn-besar:hover { transform: translateY(-2px); }
+.btn-besar:active { transform: translateY(0) scale(.98); }
+.btn-besar svg { flex: none; }
+.btn-besar[disabled] { opacity: .6; cursor: default; transform: none; }
+.catatan { color: var(--muted); font-size: 14px; }
+.status { min-height: 22px; font-size: 14px; font-weight: 600; color: var(--hijau); }
+:root[data-theme="dark"] .status { color: var(--hijau-2); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .status { color: var(--hijau-2); } }
+.lencana { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.lencana span { font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: var(--hijau-soft); color: var(--hijau); }
+:root[data-theme="dark"] .lencana span { color: var(--hijau-2); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lencana span { color: var(--hijau-2); } }
+
+/* ponsel */
+.ponsel { position: relative; width: min(270px, 66vw); margin: 0 auto; }
+.ponsel .bingkai { border: 7px solid #0B1A15; border-radius: 40px; overflow: hidden; background: #0B1A15; box-shadow: 0 30px 60px -20px rgba(8, 40, 30, .55); line-height: 0; }
+.ponsel img { width: 100%; height: auto; display: block; }
+.hero .tumpuk { position: relative; display: grid; place-items: center; min-height: 360px; }
+.hero .tumpuk .ponsel.b { position: absolute; width: min(210px, 50vw); right: 2%; top: 38px; transform: rotate(7deg); opacity: .95; }
+.hero .tumpuk .ponsel.a { transform: rotate(-3deg); z-index: 1; }
+
+/* banner in-app */
+.banner { display: none; margin: 10px 0 0; padding: 14px 16px; border-radius: 16px; background: #FFF4CC; color: #4A3B00; border: 1px solid #F2D45C; font-size: 14.5px; }
+.banner b { display: block; margin-bottom: 4px; }
+.banner .aksi { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+.banner .aksi a, .banner .aksi button { font-weight: 700; font-size: 14px; padding: 9px 14px; border-radius: 999px; border: 1px solid #4A3B00; background: #fff; color: #4A3B00; text-decoration: none; }
+body.dalam-app .banner { display: block; }
+
+/* QR */
+.qr { display: none; margin-top: 18px; padding: 14px; background: #fff; border-radius: 20px; width: max-content; max-width: 100%; align-items: center; gap: 14px; box-shadow: 0 10px 30px -14px rgba(8, 40, 30, .4); }
+.qr img { width: 132px; height: 132px; display: block; }
+.qr p { color: #0B3D30; font-size: 14px; font-weight: 600; max-width: 12em; }
+body.desktop .qr { display: flex; }
+
+/* seksi */
+section { padding: 44px 0; }
+.judul { font-size: clamp(28px, 5vw, 40px); font-weight: 800; }
+.sub { margin-top: 10px; color: var(--muted); max-width: 36em; }
+.fitur { margin-top: 28px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.kartu { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 20px; }
+.kartu .ikon { width: 44px; height: 44px; border-radius: 14px; background: var(--hijau-soft); display: grid; place-items: center; margin-bottom: 14px; color: var(--hijau); }
+:root[data-theme="dark"] .kartu .ikon { color: var(--hijau-2); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .kartu .ikon { color: var(--hijau-2); } }
+.kartu h3 { font-size: 18px; margin-bottom: 6px; }
+.kartu p { color: var(--muted); font-size: 15px; }
+.kartu code, .langkah code, details code { background: var(--surface-2); padding: 1px 7px; border-radius: 7px; font-size: .92em; overflow-wrap: anywhere; }
+
+.galeri { margin-top: 26px; display: flex; gap: 18px; overflow-x: auto; padding: 6px 4px 22px; scroll-snap-type: x mandatory; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.galeri figure { margin: 0; flex: none; width: 220px; scroll-snap-align: center; }
+.galeri figure .bingkai { border: 6px solid #0B1A15; border-radius: 32px; overflow: hidden; background: #0B1A15; line-height: 0; box-shadow: 0 20px 40px -22px rgba(8, 40, 30, .6); }
+.galeri img { width: 100%; height: auto; display: block; }
+.galeri figcaption { text-align: center; margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--muted); }
+
+/* cara pasang */
+.tab { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--surface-2); margin-top: 22px; }
+.tab button { border: 0; background: transparent; color: var(--muted); font-weight: 700; padding: 10px 22px; border-radius: 999px; }
+.tab button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
+.langkah { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 12px; counter-reset: n; max-width: 640px; }
+.langkah li { counter-increment: n; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+.langkah li::before { content: counter(n); width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--hijau), var(--hijau-2)); color: #fff; font-weight: 800; display: grid; place-items: center; }
+.langkah b { display: block; }
+.langkah span { color: var(--muted); font-size: 15px; }
+[hidden] { display: none !important; }
+.sorot { animation: sorot 1.6s ease 1; }
+@keyframes sorot { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 30% { box-shadow: 0 0 0 6px var(--kuning); } }
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 4px 18px; margin-top: 10px; }
+details summary { cursor: pointer; font-weight: 700; padding: 14px 0; list-style-position: outside; }
+details p { color: var(--muted); padding: 0 0 16px; font-size: 15.5px; }
+.faq { max-width: 720px; margin-top: 22px; }
+
+.penutup { margin-top: 20px; border-radius: 28px; padding: 40px 24px; text-align: center; color: #fff; background: linear-gradient(135deg, #0B3D30, #0B6B52 55%, #22B88B); }
+.penutup h2 { font-size: clamp(28px, 5vw, 40px); font-weight: 800; }
+.penutup p { margin: 10px auto 0; opacity: .9; max-width: 28em; }
+.penutup .btn-besar { margin-top: 22px; background: #fff; color: var(--gelap); box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .4); }
+footer { padding: 30px 0 calc(36px + env(safe-area-inset-bottom, 0px)); color: var(--muted); font-size: 14px; text-align: center; }
+
+@media (max-width: 820px) {
+  .hero { grid-template-columns: minmax(0, 1fr); padding-top: 14px; gap: 18px; }
+  .fitur { grid-template-columns: minmax(0, 1fr); }
+  .hero .tumpuk { min-height: 0; }
+  .hero .tumpuk .ponsel.b { display: none; }
+  .btn-besar { width: 100%; justify-content: center; }
+  .pasang { align-items: stretch; }
+  .status, .catatan { text-align: center; }
+  .lencana { justify-content: center; }
+}
+@media (min-width: 821px) and (max-width: 1000px) { .fitur { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn-besar, .sorot { transition: none; animation: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="atas">
+    <div class="merek"><i>S</i><span>Sipeal <small>by begrowth</small></span></div>
+    <a class="buka" href="./" id="bukaAplikasi">Buka aplikasi</a>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div>
+        <h1>Catat uang <em>secepat chat.</em></h1>
+        <p class="lead">Ketik “makan siang 25rb”, selesai. Sipeal mencatat, menghitung, dan merangkum keuanganmu: banyak dompet, hutang, dan cicilan.</p>
+
+        <div class="banner" id="banner" role="note">
+          <b id="bannerJudul">Buka dulu di browser</b>
+          <span id="bannerIsi"></span>
+          <div class="aksi" id="bannerAksi"></div>
+        </div>
+
+        <div class="pasang">
+          <button type="button" class="btn-besar" id="tombolPasang">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+            <span id="tombolTeks">Pasang aplikasi</span>
+          </button>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+          <div class="lencana"><span>Gratis</span><span>Tanpa Play Store</span><span>Siap dalam 10 detik</span></div>
+        </div>
+
+        <div class="qr" id="qr"><img src="pasang/qr.svg" alt="Kode QR menuju halaman ini" width="132" height="132"><p>Di laptop? Pindai dengan kamera HP untuk memasang.</p></div>
+      </div>
+
+      <div class="tumpuk" aria-hidden="true">
+        <div class="ponsel b"><div class="bingkai"><img src="pasang/ringkasan.webp" alt="" width="480" height="1039" loading="lazy"></div></div>
+        <div class="ponsel a"><div class="bingkai"><img src="pasang/chat.webp" alt="" width="480" height="1039" fetchpriority="high"></div></div>
+      </div>
+    </div>
+
+    <section aria-labelledby="hFitur">
+      <h2 class="judul" id="hFitur">Mencatat jadi sesimpel ngobrol</h2>
+      <p class="sub">Tanpa formulir panjang dan tanpa pilih kategori satu per satu.</p>
+      <div class="fitur">
+        <div class="kartu"><div class="ikon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.7 7L4 20l1.2-4.6A8 8 0 1 1 21 12Z"/></svg></div>
+          <h3>Ketik seperti chat</h3><p><code>makan 25rb minum 10rb</code> langsung jadi dua catatan, lengkap dengan kategorinya.</p></div>
+        <div class="kartu"><div class="ikon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><path d="M16 15h2"/></svg></div>
+          <h3>Banyak dompet</h3><p>Cash, e-wallet, tabungan, atau dompet lain. Pindah saldo antar dompet tercatat rapi.</p></div>
+        <div class="kartu"><div class="ikon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></div>
+          <h3>Ringkasan dan analisis</h3><p>Tahu habis berapa per kategori, paling banyak di mana, dan bagaimana tren bulananmu.</p></div>
+        <div class="kartu"><div class="ikon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></div>
+          <h3>Hutang dan cicilan</h3><p><code>cicilan hp 3jt 12x tgl 25</code>. Sipeal menghitung sisa dan mengingatkan jatuh tempo.</p></div>
+        <div class="kartu"><div class="ikon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4"/><path d="M16 3v4"/><path d="M4 11h16"/></svg></div>
+          <h3>Lupa mencatat? Aman</h3><p>Tempel catatan beberapa hari sekaligus, Sipeal membagi ke tanggal yang benar.</p></div>
+        <div class="kartu"><div class="ikon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.5 12 3.5 3.5 0 0 0 6 19Z"/></svg></div>
+          <h3>Tersimpan di akunmu</h3><p>Masuk dengan Google, data ikut ke semua perangkat dan tetap bisa dibuka saat offline.</p></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="hGaleri">
+      <h2 class="judul" id="hGaleri">Lihat tampilannya</h2>
+      <div class="galeri" tabindex="0" aria-label="Tangkapan layar aplikasi, geser ke samping">
+        <figure><div class="bingkai"><img src="pasang/chat.webp" alt="Layar Catat dengan saran kata" width="480" height="1039" loading="lazy"></div><figcaption>Catat seperti chat</figcaption></figure>
+        <figure><div class="bingkai"><img src="pasang/ringkasan.webp" alt="Layar Ringkasan bulan ini" width="480" height="1039" loading="lazy"></div><figcaption>Ringkasan bulanan</figcaption></figure>
+        <figure><div class="bingkai"><img src="pasang/analisis.webp" alt="Layar Analisis dan pencarian" width="480" height="1039" loading="lazy"></div><figcaption>Cari dan analisis</figcaption></figure>
+        <figure><div class="bingkai"><img src="pasang/hutang.webp" alt="Layar Hutang dan cicilan" width="480" height="1039" loading="lazy"></div><figcaption>Hutang dan cicilan</figcaption></figure>
+        <figure><div class="bingkai"><img src="pasang/gelap.webp" alt="Tampilan mode gelap" width="480" height="1039" loading="lazy"></div><figcaption>Mode gelap</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="cara" aria-labelledby="hCara">
+      <h2 class="judul" id="hCara">Cara memasang</h2>
+      <p class="sub">Sipeal dipasang langsung dari browser, jadi tidak perlu mengunduh dari toko aplikasi.</p>
+      <div class="tab" role="tablist" aria-label="Jenis HP">
+        <button type="button" role="tab" id="tabAndroid" aria-selected="true" aria-controls="panelAndroid">Android</button>
+        <button type="button" role="tab" id="tabIphone" aria-selected="false" aria-controls="panelIphone" tabindex="-1">iPhone</button>
+      </div>
+      <ol class="langkah" id="panelAndroid" role="tabpanel" aria-labelledby="tabAndroid">
+        <li><div><b>Buka halaman ini di Chrome</b><span>Kalau link dibuka dari TikTok atau Instagram, ketuk titik tiga lalu pilih “Buka di browser”.</span></div></li>
+        <li><div><b>Ketuk tombol “Pasang aplikasi”</b><span>Di atas halaman ini. Kalau tidak muncul, ketuk menu titik tiga di Chrome lalu pilih <code>Instal dan buat pintasan</code>.</span></div></li>
+        <li><div><b>Pilih “Instal”</b><span>Ikon Sipeal akan muncul di layar HP dan di daftar aplikasi.</span></div></li>
+        <li><div><b>Buka Sipeal, lalu masuk dengan Google</b><span>Ketuk roda gigi di pojok kanan atas, lalu “Masuk dengan Google” supaya datamu tersimpan di akun.</span></div></li>
+      </ol>
+      <ol class="langkah" id="panelIphone" role="tabpanel" aria-labelledby="tabIphone" hidden>
+        <li><div><b>Buka halaman ini di Safari</b><span>Di iPhone, pemasangan harus lewat Safari, bukan dari dalam aplikasi lain.</span></div></li>
+        <li><div><b>Ketuk tombol Bagikan</b><span>Ikon kotak dengan panah ke atas, di bagian bawah layar.</span></div></li>
+        <li><div><b>Pilih “Tambah ke Layar Utama”</b><span>Gulir menu ke bawah sampai pilihan itu terlihat, lalu ketuk <code>Tambah</code>.</span></div></li>
+        <li><div><b>Buka Sipeal dari layar utama</b><span>Masuk dengan Google di dalam aplikasi yang baru dipasang. Login di Safari tidak ikut terbawa.</span></div></li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="hFaq">
+      <h2 class="judul" id="hFaq">Pertanyaan yang sering muncul</h2>
+      <div class="faq">
+        <details><summary>Apakah gratis?</summary><p>Ya, gratis. Tidak ada iklan dan tidak ada biaya berlangganan.</p></details>
+        <details><summary>Kenapa tidak ada di Play Store?</summary><p>Versi Play Store sedang disiapkan. Sampai saat itu, Sipeal dipasang lewat browser dan tampil serta bekerja seperti aplikasi biasa: punya ikon sendiri, layar penuh, dan bisa dibuka saat offline.</p></details>
+        <details><summary>Apakah bisa dipakai di iPhone?</summary><p>Bisa lewat Safari dengan cara “Tambah ke Layar Utama”, seperti pada panduan di atas.</p></details>
+        <details><summary>Perlu internet?</summary><p>Untuk mencatat dan melihat data, tidak harus online. Catatan disimpan di perangkat dan disinkronkan ke akunmu begitu ada internet.</p></details>
+        <details><summary>Bagaimana kalau ganti HP?</summary><p>Pasang Sipeal di HP baru, masuk dengan akun Google yang sama, dan semua catatanmu muncul kembali.</p></details>
+        <details><summary>Cara menghapus aplikasinya?</summary><p>Tekan lama ikon Sipeal lalu pilih Hapus atau Copot pemasangan, sama seperti aplikasi lain.</p></details>
+      </div>
+    </section>
+
+    <section id="privasi" aria-labelledby="hPrivasi">
+      <h2 class="judul" id="hPrivasi">Privasi</h2>
+      <div class="faq">
+        <details open><summary>Data apa yang disimpan dan di mana?</summary><p>Sipeal menyimpan catatan keuanganmu (transaksi, dompet, hutang) beserta nama dan email akun Google yang kamu pakai untuk masuk. Semuanya disimpan di layanan Google Firebase dan hanya bisa dibaca oleh akunmu sendiri. Pengguna lain tidak bisa melihat datamu.</p></details>
+        <details><summary>Apakah datamu dijual atau dibagikan?</summary><p>Tidak. Sipeal tidak menjual data dan tidak memasang iklan. Sebagai pengelola layanan, pengembang secara teknis memiliki akses administrator ke database, tetapi data tidak dipakai untuk keperluan lain.</p></details>
+        <details><summary>Bisa diunduh atau dihapus?</summary><p>Semua catatan bisa kamu ekspor ke Excel atau CSV kapan saja dari menu Pengaturan. Untuk menghapus akun beserta datanya, hubungi pengembang di @begrowth.creative.</p></details>
+      </div>
+    </section>
+
+    <div class="penutup">
+      <h2>Mulai catat hari ini</h2>
+      <p>Satu ketukan untuk memasang, tanpa daftar panjang.</p>
+      <button type="button" class="btn-besar" id="tombolPasang2">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+        <span class="tombolTeks2">Pasang aplikasi</span>
+      </button>
+    </div>
+  </main>
+
+  <footer>Sipeal by begrowth &middot; dibuat untuk mencatat uang tanpa ribet</footer>
+</div>
+
+<script>
+(function () {
+  var ua = navigator.userAgent || '';
+  var iOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var android = /Android/i.test(ua);
+  var dalamApp = /TikTok|musical_ly|BytedanceWebview|Bytedance|Instagram|FBAN|FBAV|FB_IAB|Line\/|Snapchat|Twitter|MicroMessenger|Threads/i.test(ua);
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var dp = null;
+  var $ = function (s) { return document.querySelector(s); };
+  var tombol = [$('#tombolPasang'), $('#tombolPasang2')];
+  var teks = [$('#tombolTeks'), document.querySelector('.tombolTeks2')];
+  var status = $('#status');
+  var alamat = location.origin + location.pathname;
+
+  function setTeks(t) { teks.forEach(function (e) { if (e) e.textContent = t; }); }
+  function setStatus(t) { status.textContent = t || ''; }
+  function pilihTab(nama, gulir) {
+    var a = nama === 'android';
+    $('#tabAndroid').setAttribute('aria-selected', a ? 'true' : 'false'); $('#tabAndroid').tabIndex = a ? 0 : -1;
+    $('#tabIphone').setAttribute('aria-selected', a ? 'false' : 'true'); $('#tabIphone').tabIndex = a ? -1 : 0;
+    $('#panelAndroid').hidden = !a; $('#panelIphone').hidden = a;
+    if (gulir) {
+      var p = a ? $('#panelAndroid') : $('#panelIphone');
+      $('#cara').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      p.classList.remove('sorot'); void p.offsetWidth; p.classList.add('sorot');
+    }
+  }
+  $('#tabAndroid').addEventListener('click', function () { pilihTab('android'); });
+  $('#tabIphone').addEventListener('click', function () { pilihTab('iphone'); });
+  pilihTab(iOS ? 'iphone' : 'android');
+
+  if (!iOS && !android) document.body.classList.add('desktop');
+
+  function salin() {
+    function cad() { var t = document.createElement('textarea'); t.value = alamat; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.append(t); t.select(); try { document.execCommand('copy'); } catch (e) {} t.remove(); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(alamat).catch(cad); else cad();
+    this.textContent = 'Link tersalin';
+  }
+  if (dalamApp) {
+    document.body.classList.add('dalam-app');
+    var isi = $('#bannerIsi'), aksi = $('#bannerAksi');
+    if (iOS) {
+      isi.textContent = 'Halaman ini terbuka di dalam aplikasi lain, sehingga tidak bisa dipasang. Ketuk tombol titik tiga atau ikon kompas, lalu pilih “Buka di Safari”.';
+    } else {
+      isi.textContent = 'Halaman ini terbuka di dalam aplikasi lain, sehingga tidak bisa dipasang. Buka dulu di Chrome:';
+      if (android) {
+        var a = document.createElement('a');
+        a.href = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end';
+        a.textContent = 'Buka di Chrome'; aksi.append(a);
+      }
+    }
+    var s = document.createElement('button'); s.type = 'button'; s.textContent = 'Salin link'; s.addEventListener('click', salin); aksi.append(s);
+  }
+
+  if (standalone) {
+    setTeks('Buka Sipeal'); setStatus('Sipeal sudah terpasang di perangkat ini.');
+  } else if (iOS) {
+    setStatus(dalamApp ? '' : 'iPhone terdeteksi: pemasangan lewat Safari, 3 ketukan.');
+  } else if (android) {
+    setStatus(dalamApp ? '' : 'Android terdeteksi.');
+  } else {
+    setTeks('Pasang di komputer'); setStatus('Untuk HP, pindai kode QR di bawah.');
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); dp = e;
+    if (!standalone) { setTeks('Pasang aplikasi'); setStatus('Siap dipasang. Ketuk tombol di atas.'); }
+  });
+  window.addEventListener('appinstalled', function () {
+    dp = null; setTeks('Terpasang'); setStatus('Berhasil dipasang. Buka Sipeal dari layar HP-mu.');
+    tombol.forEach(function (b) { b.disabled = true; });
+  });
+
+  function klik() {
+    if (standalone) { location.href = './'; return; }
+    if (dp) {
+      var p = dp; dp = null; p.prompt();
+      p.userChoice.then(function (c) { if (c && c.outcome === 'dismissed') setStatus('Pemasangan dibatalkan. Ketuk lagi kapan saja.'); }).catch(function () {});
+      return;
+    }
+    if (iOS) { setStatus('Ikuti 4 langkah untuk iPhone di bawah.'); pilihTab('iphone', true); return; }
+    if (android) {
+      setStatus(dalamApp ? 'Buka dulu di Chrome, lalu ketuk lagi.' : 'Ketuk titik tiga di Chrome, lalu pilih “Instal dan buat pintasan”.');
+      pilihTab('android', true); return;
+    }
+    setStatus('Pemasangan paling nyaman dari HP. Pindai kode QR di bawah.');
+    $('#qr').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  tombol.forEach(function (b) { b.addEventListener('click', klik); });
+
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>
