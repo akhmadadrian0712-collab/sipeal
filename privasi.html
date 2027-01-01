@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kebijakan Privasi Sipeal</title>
+<meta name="description" content="Kebijakan privasi aplikasi Sipeal: data apa yang disimpan, untuk apa, dan cara menghapusnya.">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root { --bg: #F3F7F4; --surface: #FFFFFF; --ink: #0E2A22; --muted: #52695F; --line: #D5E2DA; --hijau: #0B6B52; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #08140F; --surface: #10211A; --ink: #E8F4EE; --muted: #9DB5AA; --line: #1F3A31; --hijau: #22B88B; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%;
+  padding: 0 max(18px, env(safe-area-inset-right, 0px)) 40px max(18px, env(safe-area-inset-left, 0px)); }
+main { max-width: 720px; margin: 0 auto; }
+header { display: flex; align-items: center; gap: 10px; padding: 20px 0 8px; }
+header img { width: 36px; height: 36px; border-radius: 11px; }
+header b { font-size: 19px; letter-spacing: -.02em; }
+h1 { font-size: clamp(28px, 6vw, 38px); line-height: 1.15; letter-spacing: -.02em; margin: 18px 0 6px; text-wrap: balance; }
+h2 { font-size: 19px; margin: 30px 0 6px; letter-spacing: -.01em; }
+p, li { color: var(--ink); }
+.tgl { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
+ul { padding-left: 22px; margin: 8px 0; }
+li { margin: 4px 0; }
+a { color: var(--hijau); }
+.kartu { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 12px 0; }
+.kartu p { margin: 0; }
+footer { margin-top: 36px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <header><img src="icons/icon-192.png" alt="" width="36" height="36"><b>Sipeal</b></header>
+  <h1>Kebijakan Privasi</h1>
+  <p class="tgl">Berlaku sejak 1 Januari 2027</p>
+  <p>Sipeal adalah aplikasi pencatat keuangan pribadi buatan begrowth (@begrowth.creative). Halaman ini menjelaskan data apa yang kami simpan, untuk apa, dan bagaimana kamu bisa menghapusnya.</p>
+
+  <h2>Data yang kami simpan</h2>
+  <ul>
+    <li><b>Akun:</b> nama, alamat email, dan foto profil dari akun Google yang kamu pakai untuk masuk.</li>
+    <li><b>Catatan keuangan:</b> transaksi, dompet, serta catatan hutang dan cicilan yang kamu ketik sendiri di aplikasi.</li>
+    <li><b>Pengaturan:</b> pilihan tampilan dan dompet aktif, disimpan di perangkatmu.</li>
+  </ul>
+  <div class="kartu"><p>Sipeal <b>tidak</b> membaca SMS, kontak, lokasi, foto, atau data perbankanmu. Tidak ada rekening yang dihubungkan. Semua catatan berasal dari apa yang kamu ketik.</p></div>
+
+  <h2>Untuk apa data dipakai</h2>
+  <p>Hanya untuk menjalankan aplikasi: masuk ke akunmu, menyimpan catatanmu, dan menampilkannya kembali di semua perangkatmu. Data tidak dipakai untuk iklan dan tidak dijual atau dibagikan ke pihak lain.</p>
+
+  <h2>Di mana data disimpan</h2>
+  <p>Data disimpan di layanan Google Firebase (Authentication dan Cloud Firestore). Aturan keamanan database membatasi agar setiap akun hanya bisa membaca dan menulis datanya sendiri. Salinan catatan juga disimpan di perangkatmu supaya aplikasi tetap bisa dipakai saat tidak ada internet. Sebagai pengelola layanan, pengembang secara teknis memiliki akses administrator ke database, dan tidak memakainya untuk keperluan lain selain pemeliharaan.</p>
+
+  <h2>Pihak ketiga</h2>
+  <ul>
+    <li>Google (login Google dan Firebase): <a href="https://policies.google.com/privacy">kebijakan privasi Google</a>.</li>
+    <li>Google Fonts untuk memuat huruf aplikasi.</li>
+  </ul>
+
+  <h2>Mengunduh dan menghapus data</h2>
+  <p>Kamu bisa mengekspor semua catatan ke Excel atau CSV kapan saja lewat menu Pengaturan. Untuk menghapus akun beserta seluruh datanya, kirim permintaan ke pengembang lewat Instagram atau TikTok <b>@begrowth.creative</b> dengan menyebut email akun Google yang kamu pakai. Data akan dihapus dalam 30 hari.</p>
+
+  <h2>Anak-anak</h2>
+  <p>Sipeal tidak ditujukan untuk anak di bawah 13 tahun dan tidak dengan sengaja mengumpulkan data mereka.</p>
+
+  <h2>Perubahan kebijakan</h2>
+  <p>Jika kebijakan ini berubah, versi terbaru akan dipasang di halaman ini dengan tanggal pembaruan yang baru.</p>
+
+  <footer>Sipeal by begrowth &middot; <a href="pasang.html">Pasang aplikasi</a></footer>
+</main>
+</body>
+</html>
